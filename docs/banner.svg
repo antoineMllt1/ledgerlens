@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 560" role="img" aria-labelledby="t d" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title id="t">LedgerLens</title>
+  <desc id="d">Project banner: raw bank descriptors on the left become clean, categorised, scored ledger lines on the right.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07111f"/>
+      <stop offset="0.6" stop-color="#0b1a2e"/>
+      <stop offset="1" stop-color="#10233d"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#a3e635" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#a3e635" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#a3e635"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity="0.04"/>
+    </pattern>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#000" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="560" fill="url(#bg)"/>
+  <rect width="1280" height="560" fill="url(#grid)"/>
+  <circle cx="1040" cy="90" r="330" fill="url(#glowA)"/>
+  <circle cx="780" cy="540" r="300" fill="url(#glowB)"/>
+
+  <!-- Brand -->
+  <g transform="translate(84 84)">
+    <rect width="52" height="52" rx="13" fill="#0e7490"/>
+    <circle cx="26" cy="26" r="13" fill="none" stroke="#ffffff" stroke-width="3.5"/>
+    <path d="M35 35 L45 45" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+    <path d="M19 27 L24 22 L28 29 L33 23" fill="none" stroke="#a3e635" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="68" y="36" font-size="30" font-weight="700" fill="#ffffff">LedgerLens</text>
+  </g>
+
+  <!-- Headline -->
+  <text x="84" y="214" font-size="52" font-weight="800" fill="#ffffff" letter-spacing="-1">Every bank line,</text>
+  <text x="84" y="272" font-size="52" font-weight="800" fill="url(#accent)" letter-spacing="-1">understood and audited.</text>
+  <text x="84" y="322" font-size="21" fill="#cfe3ea">Ingest exports, normalise merchants, categorise with ML,</text>
+  <text x="84" y="352" font-size="21" fill="#cfe3ea">flag anomalies, explain with an agent that cites its sources.</text>
+
+  <g font-size="14" font-weight="600" fill="#e6f6fa">
+    <g transform="translate(84 400)">
+      <rect width="118" height="34" rx="17" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.15"/>
+      <text x="59" y="22" text-anchor="middle">Python 3.11+</text>
+    </g>
+    <g transform="translate(212 400)">
+      <rect width="128" height="34" rx="17" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.15"/>
+      <text x="64" y="22" text-anchor="middle">scikit-learn</text>
+    </g>
+    <g transform="translate(350 400)">
+      <rect width="206" height="34" rx="17" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.15"/>
+      <text x="103" y="22" text-anchor="middle">Scorecard with every model</text>
+    </g>
+  </g>
+
+  <!-- Before / after -->
+  <g transform="translate(690 96)" filter="url(#shadow)" font-family="ui-monospace, 'Cascadia Code', Consolas, Menlo, monospace" font-size="12.5">
+    <rect width="236" height="372" rx="18" fill="#122238" stroke="#ffffff" stroke-opacity="0.08"/>
+    <text x="20" y="32" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#8fb3c4" letter-spacing="1.5">BANK EXPORT</text>
+    <g fill="#d7e6ee">
+      <text x="20" y="70">CB CARREFOUR MARKET</text>
+      <text x="20" y="88" fill="#8fb3c4">12/03 PARIS        -42,17</text>
+      <text x="20" y="124">PAYPAL *SPOTIFY</text>
+      <text x="20" y="142" fill="#8fb3c4">                   -10,99</text>
+      <text x="20" y="178">PRLV SEPA FREE MOBILE</text>
+      <text x="20" y="196" fill="#8fb3c4">REF 48812093       -19,99</text>
+      <text x="20" y="232">FACTURE CARTE DU 120326</text>
+      <text x="20" y="250" fill="#8fb3c4">MONOPRIX BOULOGNE B -23,40</text>
+      <text x="20" y="286">CB SAS LUMIVERT</text>
+      <text x="20" y="304" fill="#8fb3c4">14/03 PARIS       -412,00</text>
+      <text x="20" y="340">VIR SEPA SALAIRE ACME</text>
+      <text x="20" y="358" fill="#8fb3c4">                 +2850,00</text>
+    </g>
+
+    <g transform="translate(248 170)">
+      <rect x="0" y="0" width="60" height="32" rx="16" fill="#0e7490"/>
+      <path d="M18 16 H42 M34 9 L42 16 L34 23" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <rect x="320" y="0" width="236" height="372" rx="18" fill="#ffffff"/>
+    <text x="340" y="32" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#9ca3af" letter-spacing="1.5">LEDGERLENS</text>
+    <g font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="13">
+      <text x="340" y="70" font-weight="700" fill="#111827">Carrefour Market</text>
+      <text x="340" y="88" fill="#0e7490">groceries · 0.99 · rule</text>
+      <text x="340" y="124" font-weight="700" fill="#111827">Spotify</text>
+      <text x="340" y="142" fill="#0e7490">subscriptions · recurring</text>
+      <text x="340" y="178" font-weight="700" fill="#111827">Free Mobile</text>
+      <text x="340" y="196" fill="#0e7490">telecom · recurring</text>
+      <text x="340" y="232" font-weight="700" fill="#111827">Monoprix</text>
+      <text x="340" y="250" fill="#0e7490">groceries · 0.97 · model</text>
+      <text x="340" y="286" font-weight="700" fill="#b91c1c">Sas Lumivert</text>
+      <text x="340" y="304" fill="#b91c1c">⚠ unknown merchant · 412 €</text>
+      <text x="340" y="340" font-weight="700" fill="#111827">ACME SAS</text>
+      <text x="340" y="358" fill="#15803d">income · salary</text>
+    </g>
+  </g>
+</svg>

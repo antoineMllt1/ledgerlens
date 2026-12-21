@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+.venv/
+.env
+.coverage
+htmlcov/
+categorised.csv
+data/raw/
+models/*.joblib

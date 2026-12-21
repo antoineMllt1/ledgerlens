@@ -1,0 +1,81 @@
+"""Merchant normalisation.
+
+Bank descriptors are noisy: `CB CARREFOUR MARKET 12/03 PARIS`, `PAYPAL *SPOTIFY`,
+`FACTURE CARTE DU 120326 MONOPRIX BOULOGNE B CARTE 4412`. The goal of this module is a stable,
+human-readable merchant key so that the same shop always maps to the same string. That key is
+what the categoriser, the anomaly detector and the UI group on.
+
+The approach is deterministic and explainable on purpose: a short list of regexes that strip
+payment-rail prefixes, dates, card numbers, references and cities, then a title-cased result.
+A learned normaliser can come later; it will be evaluated against this one.
+"""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+
+RAIL_PREFIXES = re.compile(
+    r"^(?:"
+    r"CB|CARTE(?:\s+X?\d{4})?|PAIEMENT\s+CB(?:\s+\d{4})?|FACTURE\s+CARTE\s+DU\s+\d{6}|"
+    r"PRLV\s+SEPA|PRELEVEMENT(?:\s+SEPA)?|VIR(?:EMENT)?(?:\s+SEPA|\s+PERMANENT|\s+INST)?|"
+    r"CARD\s+PAYMENT|TRANSFER|TOPUP|EXCHANGE|ATM"
+    r")\b\s*",
+    re.IGNORECASE,
+)
+WRAPPERS = re.compile(
+    r"^(?:PAYPAL|SUMUP|STRIPE|SQ|IZ|ZETTLE|AMZN\s*MKTP|GOOGLE|APPLE\.COM/BILL)\s*\*\s*", re.IGNORECASE
+)
+DATES = re.compile(r"\b(?:\d{2}[/.-]\d{2}(?:[/.-]\d{2,4})?|\d{6}|\d{8})\b")
+CARD_TAIL = re.compile(r"\bCARTE\s+X?\d{4}\b|\bX{2,}\d{4}\b", re.IGNORECASE)
+REFERENCES = re.compile(r"\b(?:REF|ID|ECH|RUM|MANDAT)\b.*$", re.IGNORECASE)
+LONG_NUMBERS = re.compile(r"\b\d{5,}\b")
+TRAILING_COUNTRY = re.compile(r"\s+(?:FR|FRA|GB|DE|ES|IT|NL|IE|LU|US)\s*$", re.IGNORECASE)
+CITIES = re.compile(
+    r"\s+(?:PARIS(?:\s*\d{1,2})?|BOULOGNE\s*B(?:ILLANCOURT)?|ISSY\s+LES\s+MLX|LYON|NANTES|LILLE|MARSEILLE|"
+    r"TOULOUSE|BORDEAUX|NICE|RENNES|LONDON|DUBLIN|AMSTERDAM)\b.*$",
+    re.IGNORECASE,
+)
+MULTI_SPACE = re.compile(r"\s+")
+KEEP_UPPER = {"EDF", "RATP", "SNCF", "ACME", "SAS", "EURL", "KFC", "BNP", "HSBC", "ING", "TGV", "RER"}
+
+
+def _strip_accents(s: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))
+
+
+def _title(word: str) -> str:
+    if word.upper() in KEEP_UPPER:
+        return word.upper()
+    if "-" in word:
+        return "-".join(_title(p) for p in word.split("-"))
+    if "'" in word:
+        head, _, tail = word.partition("'")
+        return f"{head.capitalize()}'{tail.lower() if len(tail) <= 1 else tail.capitalize()}"
+    return word.capitalize()
+
+
+def normalize_merchant(raw_description: str) -> str:
+    """Return a stable merchant key for a raw bank descriptor.
+
+    >>> normalize_merchant("CB CARREFOUR MARKET 12/03 PARIS")
+    'Carrefour Market'
+    >>> normalize_merchant("PAYPAL *SPOTIFY")
+    'Spotify'
+    >>> normalize_merchant("PRLV SEPA FREE MOBILE REF 12345678")
+    'Free Mobile'
+    """
+    s = _strip_accents(raw_description).strip()
+    s = RAIL_PREFIXES.sub("", s)
+    s = WRAPPERS.sub("", s)
+    s = CARD_TAIL.sub(" ", s)
+    s = REFERENCES.sub("", s)
+    s = DATES.sub(" ", s)
+    s = LONG_NUMBERS.sub(" ", s)
+    s = CITIES.sub("", s)
+    s = TRAILING_COUNTRY.sub("", s)
+    s = re.sub(r"[*_#|]", " ", s)
+    s = MULTI_SPACE.sub(" ", s).strip(" -.,")
+    if not s:
+        return "Unknown"
+    return " ".join(_title(w) for w in s.split(" "))

@@ -1,0 +1,125 @@
+<p align="center">
+  <img src="docs/banner.svg" alt="LedgerLens: every bank line, understood and audited" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/antoineMllt1/ledgerlens/actions/workflows/ci.yml"><img src="https://github.com/antoineMllt1/ledgerlens/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-3776ab?logo=python&logoColor=white" alt="Python 3.11 to 3.13">
+  <img src="https://img.shields.io/badge/tests-44-2ea44f" alt="44 tests">
+  <img src="https://img.shields.io/badge/status-alpha-f59e0b" alt="Alpha">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+</p>
+
+# LedgerLens
+
+Open-source transaction intelligence. LedgerLens takes a bank export and turns every line into
+something you can act on: a clean merchant name, a category with a confidence and a *source*
+(rule or model), and soon an anomaly score and a plain-language explanation from an agent that
+only ever cites the ledger.
+
+It is built in public, one increment a day. The plan is in [`ROADMAP.md`](ROADMAP.md), the history
+in [`CHANGELOG.md`](CHANGELOG.md).
+
+## What it does today
+
+```
+$ ledgerlens run data/samples/synthetic.csv --head 6
+692 transactions · labelled by rule: 671, by model: 21, unlabelled: 0
+2026-01-01     -10.09  groceries      1.00  Carrefour Market
+2026-01-01     -27.83  restaurants    1.00  Deliveroo
+2026-01-01     -31.66  groceries      1.00  Franprix
+2026-01-02     -18.29  restaurants    1.00  Deliveroo
+2026-01-02     -18.60  transport      1.00  RATP
+2026-01-03    -100.44  transport      1.00  SNCF Connect
+```
+
+- **Ingest** a generic CSV or a Revolut statement export; the format is detected from the header.
+  Amounts in `1 234,56`, `(12.00)` or `€ 40` all parse. Every line gets a stable id.
+- **Normalise** the merchant: `FACTURE CARTE DU 120326 MONOPRIX BOULOGNE B CARTE 4412` → `Monoprix`.
+  Deterministic regexes, fully tested, so the same shop is always the same key.
+- **Categorise** in two stages. Unambiguous keywords (salary, rent, EDF, Spotify…) are rules.
+  Everything else goes to a linear model on character n-grams of the descriptor plus amount
+  features. The model saves its held-out scorecard next to its weights.
+- **Summarise** spend per category, as text or JSON.
+- **Generate** realistic labelled synthetic statements, including injected anomalies, so the
+  project can be developed and tested without anyone's real bank data.
+
+## Try it
+
+```bash
+git clone https://github.com/antoineMllt1/ledgerlens.git
+cd ledgerlens
+pip install -e ".[dev]"
+
+ledgerlens synth -o data/samples/synthetic.csv --months 12   # labelled sample
+ledgerlens train data/samples/synthetic.csv                  # → models/category.joblib + scorecard
+ledgerlens run   data/samples/synthetic.csv -o categorised.csv
+ledgerlens summary categorised.csv
+pytest
+```
+
+Point `ledgerlens run` at your own Revolut export to see the normaliser and rules on real
+descriptors. Your data never leaves your machine: there is no network call anywhere in the
+pipeline.
+
+## How it fits together
+
+```
+bank export ──▶ ingest/      canonical Transaction (schema.py)
+                  │
+                  ▼
+              normalize/     merchant key from the raw descriptor
+                  │
+                  ▼
+              categorize/    rules first, then the char-n-gram model
+                  │           every label carries confidence + source
+                  ▼
+            categorised CSV / summary        (anomaly/, agent/, api/ : see ROADMAP)
+```
+
+## The scorecard, and why you should not trust it yet
+
+`ledgerlens train` on the bundled 12-month synthetic sample reports **99.4 % accuracy and 0.997
+macro F1** on a stratified held-out split (173 rows). That number is close to meaningless: the
+synthetic generator and the rule set share the same merchant catalogue, so the model is tested on
+merchants it has already seen. The next increment is a merchant-disjoint evaluation and a public
+real-data benchmark. Until then, the honest claim is: *the pipeline works end to end and the
+machinery to measure it is in place*.
+
+## Design choices
+
+- **Rules and models are both first-class.** A rule is a decision someone can read; a model is a
+  decision someone can measure. The pipeline records which one labelled each line, so a reviewer
+  never has to guess.
+- **Character n-grams, not words.** Bank strings are truncated, glued and sprinkled with dates and
+  cities. `char_wb` 2–5-grams survive all of that; word tokens do not.
+- **Synthetic data with ground truth.** The generator reproduces real export conventions (card
+  prefixes, dates inside the string, PayPal and Stripe wrappers, SEPA references) and injects
+  labelled duplicates, amount spikes and unknown merchants for the anomaly work to come.
+- **Local and free first.** scikit-learn, no hosted API in the loop. When an LLM enters the
+  pipeline it will be evaluated against this baseline and budgeted per answer.
+
+## Repository
+
+| Path | Role |
+|---|---|
+| [`src/ledgerlens/schema.py`](src/ledgerlens/schema.py) | `Transaction` and `Category`, the contract between every stage |
+| [`src/ledgerlens/ingest/csv.py`](src/ledgerlens/ingest/csv.py) | CSV adapters (generic, Revolut), amount and date parsing, format detection |
+| [`src/ledgerlens/normalize/merchant.py`](src/ledgerlens/normalize/merchant.py) | Merchant normalisation |
+| [`src/ledgerlens/categorize/rules.py`](src/ledgerlens/categorize/rules.py) | Keyword rules |
+| [`src/ledgerlens/categorize/model.py`](src/ledgerlens/categorize/model.py) | Char-n-gram model, training, held-out scorecard, save/load |
+| [`src/ledgerlens/pipeline.py`](src/ledgerlens/pipeline.py) | ingest → normalise → categorise |
+| [`src/ledgerlens/synth/generate.py`](src/ledgerlens/synth/generate.py) | Labelled synthetic statements with anomalies |
+| [`src/ledgerlens/cli.py`](src/ledgerlens/cli.py) | `synth`, `train`, `run`, `summary` |
+| [`tests/`](tests) | 44 tests, no network, run in under 5 s |
+| [`data/samples/synthetic.csv`](data/samples/synthetic.csv) | 12 months, 692 lines, 20 labelled anomalies |
+
+## Contributing
+
+Issues and pull requests are welcome, in particular new bank export adapters (one function in
+`ingest/csv.py` plus a fixture in `tests/`). Run `ruff check . && ruff format --check . && pytest`
+before opening a PR.
+
+## License
+
+MIT, © 2026 Antoine Millot
