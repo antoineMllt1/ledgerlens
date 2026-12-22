@@ -11,7 +11,7 @@ the order can change when a measurement says it should. Checked items are done.
 - [x] Deterministic merchant normalisation with tests
 - [x] Rule categoriser + char-n-gram linear model, held-out scorecard saved with the model
 - [x] Labelled synthetic generator (descriptor templates, recurring charges, injected anomalies)
-- [ ] **Honest evaluation**: merchant-disjoint split (train on some merchants, test on unseen ones), rules-only vs model vs hybrid, confusion matrix in `evals/`
+- [x] **Honest evaluation**: merchant-disjoint split (train on some merchants, test on unseen ones), rules-only vs model vs hybrid, confusion matrix in `evals/`
 - [ ] Ingest adapters: Qonto, N26, Boursorama, Wise, generic OFX/QIF
 - [ ] Deduplication of identical lines across overlapping exports
 - [ ] Public real-data benchmark: adapt an open transaction dataset and publish scores

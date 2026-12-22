@@ -1,0 +1,307 @@
+{
+  "n_rows": 692,
+  "n_merchants": 38,
+  "n_folds": 5,
+  "seed": 0,
+  "folds": [
+    [
+      "ACME SAS",
+      "Anthropic",
+      "Big Mamma",
+      "EURL KB SERVICES",
+      "Monoprix",
+      "RATP",
+      "Shell",
+      "Zara"
+    ],
+    [
+      "Basic-Fit",
+      "EDF",
+      "Foncia Loyer",
+      "Free Mobile",
+      "McDonald's",
+      "Picard",
+      "QR PAY 88123",
+      "Veolia Eau"
+    ],
+    [
+      "Deliveroo",
+      "Doctolib",
+      "Fnac",
+      "Franprix",
+      "Orange",
+      "Pharmacie du Centre",
+      "TRANSACT INTL",
+      "Uber Eats"
+    ],
+    [
+      "Bank fees",
+      "Carrefour Market",
+      "Lime",
+      "SNCF Connect",
+      "Spotify",
+      "TotalEnergies",
+      "WEBSHOP 4471"
+    ],
+    [
+      "Amazon",
+      "Decathlon",
+      "Lidl",
+      "Livret A",
+      "Netflix",
+      "Paul",
+      "Uber"
+    ]
+  ],
+  "single_merchant_classes": [
+    "fees",
+    "housing",
+    "income",
+    "transfers"
+  ],
+  "strategies": {
+    "rules": {
+      "n": 692,
+      "coverage": 0.9697,
+      "accuracy": 0.9639,
+      "accuracy_on_covered": 0.994,
+      "macro_f1": 0.9058,
+      "fold_accuracy": [
+        0.9709,
+        0.9231,
+        0.9635,
+        0.9344,
+        1.0
+      ],
+      "accuracy_std": 0.0273,
+      "confusion": {
+        "fees": {
+          "fees": 4
+        },
+        "fuel": {
+          "fuel": 18,
+          "unlabelled": 6
+        },
+        "groceries": {
+          "groceries": 223
+        },
+        "health": {
+          "health": 14
+        },
+        "housing": {
+          "housing": 12
+        },
+        "income": {
+          "income": 12
+        },
+        "other": {
+          "unlabelled": 6
+        },
+        "restaurants": {
+          "restaurants": 105,
+          "transport": 4,
+          "unlabelled": 3
+        },
+        "shopping": {
+          "shopping": 65
+        },
+        "subscriptions": {
+          "subscriptions": 47,
+          "unlabelled": 1
+        },
+        "telecom": {
+          "telecom": 19,
+          "unlabelled": 5
+        },
+        "transfers": {
+          "transfers": 12
+        },
+        "transport": {
+          "transport": 112
+        },
+        "utilities": {
+          "utilities": 24
+        }
+      }
+    },
+    "model": {
+      "n": 692,
+      "coverage": 1.0,
+      "accuracy": 0.2225,
+      "accuracy_on_covered": 0.2225,
+      "macro_f1": 0.0919,
+      "fold_accuracy": [
+        0.3663,
+        0.2088,
+        0.365,
+        0.0984,
+        0.0588
+      ],
+      "accuracy_std": 0.1291,
+      "confusion": {
+        "fees": {
+          "restaurants": 4
+        },
+        "fuel": {
+          "groceries": 5,
+          "other": 4,
+          "restaurants": 2,
+          "shopping": 9,
+          "transport": 1,
+          "utilities": 3
+        },
+        "groceries": {
+          "groceries": 113,
+          "other": 9,
+          "restaurants": 36,
+          "shopping": 20,
+          "subscriptions": 2,
+          "transport": 41,
+          "utilities": 2
+        },
+        "health": {
+          "groceries": 8,
+          "restaurants": 4,
+          "transport": 2
+        },
+        "housing": {
+          "income": 12
+        },
+        "income": {
+          "transfers": 12
+        },
+        "other": {
+          "housing": 1,
+          "other": 3,
+          "shopping": 1,
+          "transport": 1
+        },
+        "restaurants": {
+          "fees": 1,
+          "groceries": 19,
+          "restaurants": 8,
+          "shopping": 3,
+          "subscriptions": 5,
+          "transport": 76
+        },
+        "shopping": {
+          "fuel": 1,
+          "groceries": 10,
+          "other": 19,
+          "restaurants": 18,
+          "shopping": 2,
+          "subscriptions": 1,
+          "transport": 9,
+          "utilities": 5
+        },
+        "subscriptions": {
+          "groceries": 6,
+          "restaurants": 4,
+          "subscriptions": 26,
+          "telecom": 9,
+          "transport": 3
+        },
+        "telecom": {
+          "groceries": 1,
+          "restaurants": 4,
+          "subscriptions": 12,
+          "transport": 2,
+          "utilities": 5
+        },
+        "transfers": {
+          "income": 1,
+          "other": 11
+        },
+        "transport": {
+          "groceries": 21,
+          "housing": 2,
+          "other": 6,
+          "restaurants": 67,
+          "shopping": 10,
+          "subscriptions": 2,
+          "transport": 2,
+          "utilities": 2
+        },
+        "utilities": {
+          "restaurants": 3,
+          "shopping": 8,
+          "subscriptions": 5,
+          "telecom": 8
+        }
+      }
+    },
+    "hybrid": {
+      "n": 692,
+      "coverage": 1.0,
+      "accuracy": 0.9682,
+      "accuracy_on_covered": 0.9682,
+      "macro_f1": 0.9388,
+      "fold_accuracy": [
+        0.9767,
+        0.9341,
+        0.9635,
+        0.9426,
+        1.0
+      ],
+      "accuracy_std": 0.0237,
+      "confusion": {
+        "fees": {
+          "fees": 4
+        },
+        "fuel": {
+          "fuel": 18,
+          "other": 1,
+          "restaurants": 2,
+          "shopping": 2,
+          "utilities": 1
+        },
+        "groceries": {
+          "groceries": 223
+        },
+        "health": {
+          "health": 14
+        },
+        "housing": {
+          "housing": 12
+        },
+        "income": {
+          "income": 12
+        },
+        "other": {
+          "housing": 1,
+          "other": 3,
+          "shopping": 1,
+          "transport": 1
+        },
+        "restaurants": {
+          "groceries": 2,
+          "restaurants": 105,
+          "shopping": 1,
+          "transport": 4
+        },
+        "shopping": {
+          "shopping": 65
+        },
+        "subscriptions": {
+          "subscriptions": 47,
+          "transport": 1
+        },
+        "telecom": {
+          "groceries": 1,
+          "restaurants": 3,
+          "subscriptions": 1,
+          "telecom": 19
+        },
+        "transfers": {
+          "transfers": 12
+        },
+        "transport": {
+          "transport": 112
+        },
+        "utilities": {
+          "utilities": 24
+        }
+      }
+    }
+  }
+}

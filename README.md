@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/antoineMllt1/ledgerlens/actions/workflows/ci.yml"><img src="https://github.com/antoineMllt1/ledgerlens/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-3776ab?logo=python&logoColor=white" alt="Python 3.11 to 3.13">
-  <img src="https://img.shields.io/badge/tests-44-2ea44f" alt="44 tests">
+  <img src="https://img.shields.io/badge/tests-51-2ea44f" alt="51 tests">
   <img src="https://img.shields.io/badge/status-alpha-f59e0b" alt="Alpha">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
@@ -81,10 +81,26 @@ bank export ──▶ ingest/      canonical Transaction (schema.py)
 
 `ledgerlens train` on the bundled 12-month synthetic sample reports **99.4 % accuracy and 0.997
 macro F1** on a stratified held-out split (173 rows). That number is close to meaningless: the
-synthetic generator and the rule set share the same merchant catalogue, so the model is tested on
-merchants it has already seen. The next increment is a merchant-disjoint evaluation and a public
-real-data benchmark. Until then, the honest claim is: *the pipeline works end to end and the
-machinery to measure it is in place*.
+model is tested on merchants it has already seen.
+
+So the project also ships a **merchant-disjoint evaluation**
+([`evals/merchant_disjoint.py`](evals/merchant_disjoint.py)): merchants, not rows, are dealt into
+5 folds, and each fold is scored on merchants that were absent from training. An unlabelled row
+counts as wrong.
+
+| strategy | coverage | accuracy on unseen merchants | macro F1 |
+|---|---:|---:|---:|
+| rules only | 0.970 | 0.964 | 0.906 |
+| model only | 1.000 | **0.223** | 0.092 |
+| hybrid (production) | 1.000 | 0.968 | 0.939 |
+
+The model alone, on a merchant it has never seen, is right 22 % of the time. It has learned
+merchant names, not what a category looks like. The rules' score is not a triumph either: the
+synthetic generator and the rule list share the same merchant catalogue, so the rules cannot
+miss. The honest claim today is: *the pipeline works end to end, the measurement machinery is in
+place, and it already shows the model is not pulling its weight on unseen merchants*. Next:
+a public real-data benchmark, which is the only thing that can test the rules fairly.
+Full tables and confusion matrices: [`evals/results/merchant_disjoint.md`](evals/results/merchant_disjoint.md).
 
 ## Design choices
 
@@ -108,10 +124,12 @@ machinery to measure it is in place*.
 | [`src/ledgerlens/normalize/merchant.py`](src/ledgerlens/normalize/merchant.py) | Merchant normalisation |
 | [`src/ledgerlens/categorize/rules.py`](src/ledgerlens/categorize/rules.py) | Keyword rules |
 | [`src/ledgerlens/categorize/model.py`](src/ledgerlens/categorize/model.py) | Char-n-gram model, training, held-out scorecard, save/load |
+| [`src/ledgerlens/categorize/evaluate.py`](src/ledgerlens/categorize/evaluate.py) | Merchant-disjoint folds, rules vs model vs hybrid, confusion matrices |
 | [`src/ledgerlens/pipeline.py`](src/ledgerlens/pipeline.py) | ingest → normalise → categorise |
 | [`src/ledgerlens/synth/generate.py`](src/ledgerlens/synth/generate.py) | Labelled synthetic statements with anomalies |
 | [`src/ledgerlens/cli.py`](src/ledgerlens/cli.py) | `synth`, `train`, `run`, `summary` |
-| [`tests/`](tests) | 44 tests, no network, run in under 5 s |
+| [`tests/`](tests) | 51 tests, no network, run in under 10 s |
+| [`evals/`](evals) | Scripts behind every number above, results committed |
 | [`data/samples/synthetic.csv`](data/samples/synthetic.csv) | 12 months, 692 lines, 20 labelled anomalies |
 
 ## Contributing

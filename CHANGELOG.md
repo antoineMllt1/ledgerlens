@@ -2,6 +2,20 @@
 
 All notable changes to LedgerLens. One entry per daily increment.
 
+## 2026-12-22 · Day 2
+
+- Merchant-disjoint evaluation (`categorize/evaluate.py`, `evals/merchant_disjoint.py`): merchants,
+  not rows, are dealt into folds; rules alone, model alone and the hybrid are scored on merchants
+  absent from training. Unlabelled counts as wrong. Confusion matrices and per-fold accuracy in
+  `evals/results/`.
+- Result on the bundled sample (5 folds): model alone **0.223** accuracy on unseen merchants, rules
+  0.964, hybrid 0.968. The model has learned merchant names, not categories. The rules' score is
+  inflated because the synthetic catalogue and the rule list share the same merchants; only a real
+  dataset will fix that.
+- Classes backed by a single merchant (income, transfers, housing, fees) are reported as unlearnable
+  under this split instead of being silently scored.
+- CI runs the eval script on the bundled sample. 51 tests.
+
 ## 2026-12-21 · Day 1
 
 - Canonical `Transaction` schema with stable ids and a 15-class `Category` enum.
