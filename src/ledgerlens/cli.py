@@ -2,7 +2,7 @@
 
 ledgerlens synth  -o data/samples/synthetic.csv --months 6 --seed 42
 ledgerlens train  data/samples/synthetic.csv -o models/category.joblib
-ledgerlens run    statement.csv [--model models/category.joblib] [-o categorised.csv]
+ledgerlens run    statement.csv [more.csv ...] [--model models/category.joblib] [-o categorised.csv]
 ledgerlens summary categorised.csv
 """
 
@@ -18,7 +18,7 @@ from pathlib import Path
 
 from ledgerlens.categorize.model import CategoryModel, train_and_evaluate
 from ledgerlens.ingest.csv import read_csv
-from ledgerlens.pipeline import DEFAULT_MODEL_PATH, categorize, normalize
+from ledgerlens.pipeline import DEFAULT_MODEL_PATH, categorize, load, normalize
 from ledgerlens.schema import Category, Transaction
 from ledgerlens.synth.generate import generate, write_csv
 
@@ -91,7 +91,13 @@ def cmd_train(a: argparse.Namespace) -> None:
 
 
 def cmd_run(a: argparse.Namespace) -> None:
-    txs = normalize(read_csv(a.statement, fmt=a.format))
+    loaded = load(a.statements, fmt=a.format, dedupe=not a.no_dedupe)
+    if loaded.n_sources > 1:
+        print(
+            f"{loaded.n_sources} exports merged · {loaded.n_dropped} overlapping lines dropped",
+            file=sys.stderr,
+        )
+    txs = normalize(loaded.transactions)
     model = CategoryModel.load(a.model) if Path(a.model).exists() else None
     if model is None:
         print(f"No model at {a.model}: rules only. Train one with `ledgerlens train`.", file=sys.stderr)
@@ -146,8 +152,11 @@ def main(argv: list[str] | None = None) -> None:
     tp.set_defaults(f=cmd_train)
 
     rp = s.add_parser("run", help="ingest, normalise and categorise a bank export")
-    rp.add_argument("statement")
+    rp.add_argument("statements", nargs="+", metavar="statement", help="one or more exports")
     rp.add_argument("--format", default=None, help="generic | revolut (auto-detected by default)")
+    rp.add_argument(
+        "--no-dedupe", action="store_true", help="concatenate several exports without merging overlap"
+    )
     rp.add_argument("--model", default=str(DEFAULT_MODEL_PATH))
     rp.add_argument("--min-confidence", type=float, default=0.0)
     rp.add_argument("--head", type=int, default=20)

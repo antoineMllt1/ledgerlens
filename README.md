@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/antoineMllt1/ledgerlens/actions/workflows/ci.yml"><img src="https://github.com/antoineMllt1/ledgerlens/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-3776ab?logo=python&logoColor=white" alt="Python 3.11 to 3.13">
-  <img src="https://img.shields.io/badge/tests-51-2ea44f" alt="51 tests">
+  <img src="https://img.shields.io/badge/tests-58-2ea44f" alt="58 tests">
   <img src="https://img.shields.io/badge/status-alpha-f59e0b" alt="Alpha">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
@@ -35,6 +35,9 @@ $ ledgerlens run data/samples/synthetic.csv --head 6
 
 - **Ingest** a generic CSV or a Revolut statement export; the format is detected from the header.
   Amounts in `1 234,56`, `(12.00)` or `€ 40` all parse. Every line gets a stable id.
+- **Merge** overlapping exports: `ledgerlens run jan-mar.csv feb-apr.csv` drops the weeks the two
+  files share, and keeps identical lines that sit inside one file (those are real repeats, or
+  duplicate charges for the anomaly work to catch).
 - **Normalise** the merchant: `FACTURE CARTE DU 120326 MONOPRIX BOULOGNE B CARTE 4412` → `Monoprix`.
   Deterministic regexes, fully tested, so the same shop is always the same key.
 - **Categorise** in two stages. Unambiguous keywords (salary, rent, EDF, Spotify…) are rules.
@@ -121,6 +124,7 @@ Full tables and confusion matrices: [`evals/results/merchant_disjoint.md`](evals
 |---|---|
 | [`src/ledgerlens/schema.py`](src/ledgerlens/schema.py) | `Transaction` and `Category`, the contract between every stage |
 | [`src/ledgerlens/ingest/csv.py`](src/ledgerlens/ingest/csv.py) | CSV adapters (generic, Revolut), amount and date parsing, format detection |
+| [`src/ledgerlens/ingest/dedupe.py`](src/ledgerlens/ingest/dedupe.py) | Multiset merge of overlapping exports |
 | [`src/ledgerlens/normalize/merchant.py`](src/ledgerlens/normalize/merchant.py) | Merchant normalisation |
 | [`src/ledgerlens/categorize/rules.py`](src/ledgerlens/categorize/rules.py) | Keyword rules |
 | [`src/ledgerlens/categorize/model.py`](src/ledgerlens/categorize/model.py) | Char-n-gram model, training, held-out scorecard, save/load |

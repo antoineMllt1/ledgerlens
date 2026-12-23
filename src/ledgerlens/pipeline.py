@@ -6,11 +6,13 @@ a reviewer can always tell a hard-coded decision from a learned one.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
 
 from ledgerlens.categorize.model import CategoryModel
 from ledgerlens.categorize.rules import categorize_by_rule
 from ledgerlens.ingest.csv import read_csv
+from ledgerlens.ingest.dedupe import DedupeResult, dedupe_exports
 from ledgerlens.normalize.merchant import normalize_merchant
 from ledgerlens.schema import Transaction
 
@@ -44,8 +46,21 @@ def categorize(
     return txs
 
 
-def run(path: str | Path, model_path: str | Path | None = DEFAULT_MODEL_PATH) -> list[Transaction]:
-    txs = normalize(read_csv(path))
+def load(paths: Sequence[str | Path], fmt: str | None = None, dedupe: bool = True) -> DedupeResult:
+    """Read one or more exports and merge them. With a single file nothing can be dropped, so
+    the result is just that file; with `dedupe=False` the files are concatenated as-is."""
+    exports = [read_csv(p, fmt=fmt) for p in paths]
+    if not dedupe:
+        merged = [tx for export in exports for tx in export]
+        return DedupeResult(transactions=merged, n_sources=len(exports))
+    return dedupe_exports(exports)
+
+
+def run(
+    path: str | Path | Sequence[str | Path], model_path: str | Path | None = DEFAULT_MODEL_PATH
+) -> list[Transaction]:
+    paths = [path] if isinstance(path, (str, Path)) else list(path)
+    txs = normalize(load(paths).transactions)
     model = None
     if model_path is not None and Path(model_path).exists():
         model = CategoryModel.load(model_path)
