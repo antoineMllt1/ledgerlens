@@ -17,7 +17,7 @@ All notable changes to LedgerLens. One entry per daily increment.
 - Limits: layouts come from other open-source parsers and samples, fixtures are invented lines, and
   nothing has been run on a real export of these banks yet. Qonto is not done: its public docs list
   the fields but not the raw header or the sign of debits.
-- 0 tests.
+- 72 tests.
 
 ## 2026-12-23 · Day 3
 
