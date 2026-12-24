@@ -4,7 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from ledgerlens.ingest.csv import _parse_amount, _parse_date, detect_format, read_csv
+from ledgerlens.ingest.csv import detect_format, read_csv
+from ledgerlens.ingest.parsing import parse_amount, parse_date
 
 
 @pytest.mark.parametrize(
@@ -13,18 +14,20 @@ from ledgerlens.ingest.csv import _parse_amount, _parse_date, detect_format, rea
         ("-12.30", Decimal("-12.30")),
         ("1 234,56", Decimal("1234.56")),
         ("1.234,56", Decimal("1234.56")),
+        ("1,234.56", Decimal("1234.56")),
+        ("-1,234,567.89", Decimal("-1234567.89")),
         ("€ 40", Decimal("40")),
         ("(12.00)", Decimal("-12.00")),
         ("2 850,00 EUR", Decimal("2850.00")),
     ],
 )
 def test_parse_amount(raw: str, expected: Decimal) -> None:
-    assert _parse_amount(raw) == expected
+    assert parse_amount(raw) == expected
 
 
 def test_parse_amount_rejects_garbage() -> None:
     with pytest.raises(ValueError):
-        _parse_amount("twelve")
+        parse_amount("twelve")
 
 
 @pytest.mark.parametrize(
@@ -37,7 +40,7 @@ def test_parse_amount_rejects_garbage() -> None:
     ],
 )
 def test_parse_date(raw: str, expected: date) -> None:
-    assert _parse_date(raw) == expected
+    assert parse_date(raw) == expected
 
 
 def test_generic_csv(tmp_path: Path) -> None:

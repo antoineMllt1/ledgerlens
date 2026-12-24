@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/antoineMllt1/ledgerlens/actions/workflows/ci.yml"><img src="https://github.com/antoineMllt1/ledgerlens/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-3776ab?logo=python&logoColor=white" alt="Python 3.11 to 3.13">
-  <img src="https://img.shields.io/badge/tests-58-2ea44f" alt="58 tests">
+  <img src="https://img.shields.io/badge/tests-0-2ea44f" alt="0 tests">
   <img src="https://img.shields.io/badge/status-alpha-f59e0b" alt="Alpha">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
@@ -33,8 +33,9 @@ $ ledgerlens run data/samples/synthetic.csv --head 6
 2026-01-03    -100.44  transport      1.00  SNCF Connect
 ```
 
-- **Ingest** a generic CSV or a Revolut statement export; the format is detected from the header.
-  Amounts in `1 234,56`, `(12.00)` or `€ 40` all parse. Every line gets a stable id.
+- **Ingest** a generic CSV or an export from Revolut, N26, BoursoBank or Wise; the format is detected
+  from the header, and an unknown header is refused rather than guessed. Amounts in `1 234,56`,
+  `1,234.56`, `(12.00)` or `€ 40` all parse. Every line gets a stable id.
 - **Merge** overlapping exports: `ledgerlens run jan-mar.csv feb-apr.csv` drops the weeks the two
   files share, and keeps identical lines that sit inside one file (those are real repeats, or
   duplicate charges for the anomaly work to catch).
@@ -61,7 +62,7 @@ ledgerlens summary categorised.csv
 pytest
 ```
 
-Point `ledgerlens run` at your own Revolut export to see the normaliser and rules on real
+Point `ledgerlens run` at your own bank export to see the normaliser and rules on real
 descriptors. Your data never leaves your machine: there is no network call anywhere in the
 pipeline.
 
@@ -123,7 +124,9 @@ Full tables and confusion matrices: [`evals/results/merchant_disjoint.md`](evals
 | Path | Role |
 |---|---|
 | [`src/ledgerlens/schema.py`](src/ledgerlens/schema.py) | `Transaction` and `Category`, the contract between every stage |
-| [`src/ledgerlens/ingest/csv.py`](src/ledgerlens/ingest/csv.py) | CSV adapters (generic, Revolut), amount and date parsing, format detection |
+| [`src/ledgerlens/ingest/csv.py`](src/ledgerlens/ingest/csv.py) | CSV reading, format detection, generic and Revolut adapters |
+| [`src/ledgerlens/ingest/banks.py`](src/ledgerlens/ingest/banks.py) | N26, BoursoBank and Wise adapters |
+| [`src/ledgerlens/ingest/parsing.py`](src/ledgerlens/ingest/parsing.py) | Amounts, dates, repeated column names |
 | [`src/ledgerlens/ingest/dedupe.py`](src/ledgerlens/ingest/dedupe.py) | Multiset merge of overlapping exports |
 | [`src/ledgerlens/normalize/merchant.py`](src/ledgerlens/normalize/merchant.py) | Merchant normalisation |
 | [`src/ledgerlens/categorize/rules.py`](src/ledgerlens/categorize/rules.py) | Keyword rules |
@@ -132,14 +135,14 @@ Full tables and confusion matrices: [`evals/results/merchant_disjoint.md`](evals
 | [`src/ledgerlens/pipeline.py`](src/ledgerlens/pipeline.py) | ingest → normalise → categorise |
 | [`src/ledgerlens/synth/generate.py`](src/ledgerlens/synth/generate.py) | Labelled synthetic statements with anomalies |
 | [`src/ledgerlens/cli.py`](src/ledgerlens/cli.py) | `synth`, `train`, `run`, `summary` |
-| [`tests/`](tests) | 51 tests, no network, run in under 10 s |
+| [`tests/`](tests) | 0 tests, no network, run in under 10 s |
 | [`evals/`](evals) | Scripts behind every number above, results committed |
 | [`data/samples/synthetic.csv`](data/samples/synthetic.csv) | 12 months, 692 lines, 20 labelled anomalies |
 
 ## Contributing
 
 Issues and pull requests are welcome, in particular new bank export adapters (one function in
-`ingest/csv.py` plus a fixture in `tests/`). Run `ruff check . && ruff format --check . && pytest`
+`ingest/banks.py` plus a fixture in `tests/`). Run `ruff check . && ruff format --check . && pytest`
 before opening a PR.
 
 ## License

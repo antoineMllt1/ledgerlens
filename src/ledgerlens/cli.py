@@ -17,7 +17,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from ledgerlens.categorize.model import CategoryModel, train_and_evaluate
-from ledgerlens.ingest.csv import read_csv
+from ledgerlens.ingest.csv import ADAPTERS, read_csv
 from ledgerlens.pipeline import DEFAULT_MODEL_PATH, categorize, load, normalize
 from ledgerlens.schema import Category, Transaction
 from ledgerlens.synth.generate import generate, write_csv
@@ -153,7 +153,7 @@ def main(argv: list[str] | None = None) -> None:
 
     rp = s.add_parser("run", help="ingest, normalise and categorise a bank export")
     rp.add_argument("statements", nargs="+", metavar="statement", help="one or more exports")
-    rp.add_argument("--format", default=None, help="generic | revolut (auto-detected by default)")
+    rp.add_argument("--format", default=None, help=f"{' | '.join(ADAPTERS)} (auto-detected by default)")
     rp.add_argument(
         "--no-dedupe", action="store_true", help="concatenate several exports without merging overlap"
     )

@@ -16,7 +16,10 @@ RULES: list[tuple[Category, tuple[str, ...]]] = [
         Category.TRANSFERS,
         ("VIR PERMANENT", "LIVRET", "EPARGNE", "SAVINGS", "TRANSFER TO", "VIREMENT INTERNE"),
     ),
-    (Category.FEES, ("COMMISSION", "FRAIS BANCAIRES", "COTISATION CARTE", "AGIOS", "BANK FEE")),
+    (
+        Category.FEES,
+        ("COMMISSION", "FRAIS BANCAIRES", "COTISATION CARTE", "AGIOS", "BANK FEE", "WISE CHARGES FOR"),
+    ),
     (Category.HOUSING, ("LOYER", "RENT", "FONCIA", "NEXITY", "SYNDIC")),
     (Category.UTILITIES, ("EDF", "ENGIE", "TOTALENERGIES ELEC", "VEOLIA", "SUEZ", "EAU DE PARIS")),
     (Category.TELECOM, ("FREE MOBILE", "FREE TELECOM", "ORANGE", "SFR", "BOUYGUES TEL", "SOSH", "RED BY")),

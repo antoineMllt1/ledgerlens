@@ -1,0 +1,4 @@
+"Booking Date","Value Date","Partner Name","Partner Iban",Type,"Payment Reference","Account Name","Amount (EUR)","Original Amount","Original Currency","Exchange Rate"
+2026-11-02,2026-10-31,"LIDL 1187",,Presentment,,"Main Account",-23.41,-23.41,EUR,1
+2026-11-03,2026-11-02,"BLUE BOTTLE COFFEE",,Presentment,,"Main Account",-5.98,-6.50,USD,0.92
+2026-11-28,2026-11-28,"ACME SAS",FR7600000000000000000000000,"Credit Transfer","Salaire novembre","Main Account",2150.00,,,

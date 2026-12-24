@@ -1,0 +1,5 @@
+"TransferWise ID",Date,"Date Time",Amount,Currency,Description,"Payment Reference","Running Balance","Exchange From","Exchange To","Exchange Rate","Payer Name","Payee Name","Payee Account Number",Merchant,"Card Last Four Digits","Card Holder Full Name",Attachment,Note,"Total fees","Exchange To Amount","Transaction Type","Transaction Details Type"
+CARD-3,14-11-2026,"14-11-2026 09:19:14.726",-15.05,GBP,"Card transaction of USD issued by Example Software",,2324.51,GBP,USD,1.32925,,,,"Example Software EXAMPLE.COM",0000,"Jane Doe",,,0.06,20.00,DEBIT,CARD
+FEE-CARD-3,14-11-2026,"14-11-2026 09:19:14.725",-0.06,GBP,"Wise Charges for: CARD-3",,2339.56,,,,,,,"Example Software EXAMPLE.COM",0000,"Jane Doe",,,0,,DEBIT,CARD
+TRANSFER-2,12-11-2026,"12-11-2026 18:43:57.496",-577.05,GBP,"Sent money to JOHN DOE CONSULTING",,2339.62,,,,,"JOHN DOE CONSULTING","(00000000) 000000",,,,,,0.00,,DEBIT,TRANSFER
+TRANSFER-1,01-11-2026,"01-11-2026 06:54:31.022",2916.67,GBP,"Received money from ACME CORPORATION with reference 2026-10 SALARY","2026-10 SALARY",2916.67,,,,"ACME CORPORATION",,,,,,,,0.00,,CREDIT,DEPOSIT

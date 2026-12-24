@@ -27,7 +27,14 @@ WRAPPERS = re.compile(
     r"^(?:PAYPAL|SUMUP|STRIPE|SQ|IZ|ZETTLE|AMZN\s*MKTP|GOOGLE|APPLE\.COM/BILL)\s*\*\s*", re.IGNORECASE
 )
 DATES = re.compile(r"\b(?:\d{2}[/.-]\d{2}(?:[/.-]\d{2,4})?|\d{6}|\d{8})\b")
-CARD_TAIL = re.compile(r"\bCARTE\s+X?\d{4}\b|\bX{2,}\d{4}\b", re.IGNORECASE)
+# Wise writes sentences, not descriptors. The words around the merchant are fixed.
+WISE_SENTENCE = re.compile(
+    r"^(?:Card transaction of (?:[\d.,]+ )?[A-Z]{3} issued by|Sent money to|Received money from)\s+"
+    r"(?P<who>.+?)(?:\s+with reference\b.*)?$",
+    re.IGNORECASE,
+)
+WISE_FEE = re.compile(r"^Wise Charges for:.*$", re.IGNORECASE)
+CARD_TAIL = re.compile(r"\bCB\*\d{4}\b|\bCARTE\s+X?\d{4}\b|\bX{2,}\d{4}\b", re.IGNORECASE)
 REFERENCES = re.compile(r"\b(?:REF|ID|ECH|RUM|MANDAT)\b.*$", re.IGNORECASE)
 LONG_NUMBERS = re.compile(r"\b\d{5,}\b")
 TRAILING_COUNTRY = re.compile(r"\s+(?:FR|FRA|GB|DE|ES|IT|NL|IE|LU|US)\s*$", re.IGNORECASE)
@@ -66,6 +73,8 @@ def normalize_merchant(raw_description: str) -> str:
     'Free Mobile'
     """
     s = _strip_accents(raw_description).strip()
+    s = WISE_FEE.sub("Wise", s)
+    s = WISE_SENTENCE.sub(r"\g<who>", s)
     s = RAIL_PREFIXES.sub("", s)
     s = WRAPPERS.sub("", s)
     s = CARD_TAIL.sub(" ", s)

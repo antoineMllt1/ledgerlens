@@ -12,7 +12,9 @@ the order can change when a measurement says it should. Checked items are done.
 - [x] Rule categoriser + char-n-gram linear model, held-out scorecard saved with the model
 - [x] Labelled synthetic generator (descriptor templates, recurring charges, injected anomalies)
 - [x] **Honest evaluation**: merchant-disjoint split (train on some merchants, test on unseen ones), rules-only vs model vs hybrid, confusion matrix in `evals/`
-- [ ] Ingest adapters: Qonto, N26, Boursorama, Wise, generic OFX/QIF
+- [x] Ingest adapters: N26, BoursoBank (Boursorama), Wise CSV exports
+- [ ] Ingest adapters: generic OFX/QIF
+- [ ] Ingest adapter: Qonto (blocked on a real header row and sign convention, the public docs give neither)
 - [x] Deduplication of identical lines across overlapping exports
 - [ ] Public real-data benchmark: adapt an open transaction dataset and publish scores
 - [ ] Parquet/DuckDB storage with incremental loads

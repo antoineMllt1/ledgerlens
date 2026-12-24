@@ -2,6 +2,23 @@
 
 All notable changes to LedgerLens. One entry per daily increment.
 
+## 2026-12-24 · Day 4
+
+- Three new CSV adapters, auto-detected from the header (`ingest/banks.py`): N26 (current layout,
+  plus the previous one in English, German and French), BoursoBank before and after its autumn 2026
+  layout change, and Wise balance statements.
+- The new BoursoBank export has two columns named `Solde`: the amount, then the account balance.
+  `csv.DictReader` keeps the last one, so a naive reader books the balance as the amount of every
+  line. Repeated columns are now numbered, and a header with a single `Solde` is refused.
+- Wise: `Total fees` is ignored on purpose, since recent exports book each fee as its own line. A
+  test checks that amounts chain to the running balance.
+- Fixed `1,234.56` being read as `1.23456`: the last separator is now the decimal one. The CSV
+  delimiter comes from the header line only, no longer from `csv.Sniffer`.
+- Limits: layouts come from other open-source parsers and samples, fixtures are invented lines, and
+  nothing has been run on a real export of these banks yet. Qonto is not done: its public docs list
+  the fields but not the raw header or the sign of debits.
+- 0 tests.
+
 ## 2026-12-23 · Day 3
 
 - Overlapping exports merge (`ingest/dedupe.py`): `ledgerlens run a.csv b.csv` now takes several
