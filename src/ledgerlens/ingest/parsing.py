@@ -23,6 +23,8 @@ def parse_amount(value: str) -> Decimal:
         amount = Decimal(s)
     except InvalidOperation as exc:
         raise ValueError(f"cannot parse amount {value!r}") from exc
+    if not amount.is_finite():  # Decimal reads "NaN" and "Infinity" without complaint
+        raise ValueError(f"cannot parse amount {value!r}")
     return -amount if negative else amount
 
 

@@ -17,7 +17,7 @@ import unicodedata
 
 RAIL_PREFIXES = re.compile(
     r"^(?:"
-    r"CB|CARTE(?:\s+X?\d{4})?|PAIEMENT\s+CB(?:\s+\d{4})?|FACTURE\s+CARTE\s+DU\s+\d{6}|"
+    r"CB|CARTE(?:\s+X?\d{4})?|PAIEMENT\s+CB(?:\s+\d{4})?|PAIEMENT\s+PAR\s+CARTE(?:\s+X?\d{4})?|FACTURE\s+CARTE\s+DU\s+\d{6}|"
     r"PRLV\s+SEPA|PRELEVEMENT(?:\s+SEPA)?|VIR(?:EMENT)?(?:\s+SEPA|\s+PERMANENT|\s+INST)?|"
     r"CARD\s+PAYMENT|TRANSFER|TOPUP|EXCHANGE|ATM"
     r")\b\s*",
@@ -47,7 +47,7 @@ MULTI_SPACE = re.compile(r"\s+")
 KEEP_UPPER = {"EDF", "RATP", "SNCF", "ACME", "SAS", "EURL", "KFC", "BNP", "HSBC", "ING", "TGV", "RER"}
 
 
-def _strip_accents(s: str) -> str:
+def strip_accents(s: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))
 
 
@@ -72,7 +72,7 @@ def normalize_merchant(raw_description: str) -> str:
     >>> normalize_merchant("PRLV SEPA FREE MOBILE REF 12345678")
     'Free Mobile'
     """
-    s = _strip_accents(raw_description).strip()
+    s = strip_accents(raw_description).strip()
     s = WISE_FEE.sub("Wise", s)
     s = WISE_SENTENCE.sub(r"\g<who>", s)
     s = RAIL_PREFIXES.sub("", s)

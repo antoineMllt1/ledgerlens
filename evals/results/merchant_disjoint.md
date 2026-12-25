@@ -7,9 +7,9 @@ Each fold holds out whole merchants; the model never sees a held-out merchant's 
 
 | strategy | coverage | accuracy | acc. on covered | macro F1 | acc. per fold (std) |
 |---|---:|---:|---:|---:|---:|
-| rules | 0.970 | 0.964 | 0.994 | 0.906 | 0.027 |
+| rules | 0.983 | 0.983 | 1.000 | 0.918 | 0.024 |
 | model | 1.000 | 0.223 | 0.223 | 0.092 | 0.129 |
-| hybrid | 1.000 | 0.968 | 0.968 | 0.939 | 0.024 |
+| hybrid | 1.000 | 0.987 | 0.987 | 0.954 | 0.022 |
 
 Classes with a single merchant in the data (held out entirely in one fold, so no strategy can learn them there): fees, housing, income, transfers.
 
@@ -24,10 +24,10 @@ Classes with a single merchant in the data (held out entirely in one fold, so no
 | housing | 0 | 0 | 0 | 0 | 12 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | income | 0 | 0 | 0 | 0 | 0 | 12 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | other | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 6 |
-| restaurants | 0 | 0 | 0 | 0 | 0 | 0 | 105 | 0 | 0 | 0 | 0 | 4 | 0 | 3 |
+| restaurants | 0 | 0 | 0 | 0 | 0 | 0 | 112 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | shopping | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 65 | 0 | 0 | 0 | 0 | 0 | 0 |
-| subscriptions | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 47 | 0 | 0 | 0 | 0 | 1 |
-| telecom | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 19 | 0 | 0 | 0 | 5 |
+| subscriptions | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 48 | 0 | 0 | 0 | 0 | 0 |
+| telecom | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 24 | 0 | 0 | 0 | 0 |
 | transfers | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | transport | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 112 | 0 | 0 |
 | utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 24 | 0 |
@@ -62,10 +62,10 @@ Classes with a single merchant in the data (held out entirely in one fold, so no
 | housing | 0 | 0 | 0 | 0 | 12 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | income | 0 | 0 | 0 | 0 | 0 | 12 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | other | 0 | 0 | 0 | 0 | 1 | 0 | 3 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
-| restaurants | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 105 | 1 | 0 | 0 | 0 | 4 | 0 |
+| restaurants | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 112 | 0 | 0 | 0 | 0 | 0 | 0 |
 | shopping | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 65 | 0 | 0 | 0 | 0 | 0 |
-| subscriptions | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 47 | 0 | 0 | 1 | 0 |
-| telecom | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 3 | 0 | 1 | 19 | 0 | 0 | 0 |
+| subscriptions | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 48 | 0 | 0 | 0 | 0 |
+| telecom | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 24 | 0 | 0 | 0 |
 | transfers | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 | 0 |
 | transport | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 112 | 0 |
 | utilities | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 24 |

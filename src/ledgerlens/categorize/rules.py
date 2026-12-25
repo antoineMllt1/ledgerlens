@@ -4,69 +4,139 @@ Rules run before the model. They cover the cases where a keyword is unambiguous 
 transfer, a SEPA direct debit from an energy supplier, a known subscription) and they give
 the model a strong baseline to beat. Each rule is a keyword set → category; the first match
 on the normalised merchant or the raw descriptor wins.
+
+Keywords match whole words, because a rule label carries confidence 1.0 and nothing downstream
+questions it. Matched as substrings, `RENT` files "Boulangerie Laurent" under housing and `ESSO`
+files an espresso under fuel. The spelling of a keyword says how it matches:
+
+- `RENT`: the whole word. Digits do not count as letters, so `LIDL` still matches `LIDL1187`.
+- `SNCF*`: any word starting with it (`SNCFCONNECT`). Only for keywords no ordinary word or name
+  starts with.
+- `FREE MOBILE`: a space matches a space, a hyphen or nothing, since PayPal and Stripe glue the
+  words of a merchant together (`PAYPAL *FREEMOBILE`).
+
+`evals/rule_false_positives.py` measures what this buys on French names.
 """
 
 from __future__ import annotations
 
+import re
+from collections.abc import Iterable
+
+from ledgerlens.normalize.merchant import strip_accents
 from ledgerlens.schema import Category
 
 RULES: list[tuple[Category, tuple[str, ...]]] = [
-    (Category.INCOME, ("SALAIRE", "SALARY", "PAYROLL", "REMUNERATION")),
+    (Category.INCOME, ("SALAIRE*", "SALARY", "PAYROLL", "REMUNERATION*")),
     (
         Category.TRANSFERS,
         ("VIR PERMANENT", "LIVRET", "EPARGNE", "SAVINGS", "TRANSFER TO", "VIREMENT INTERNE"),
     ),
     (
         Category.FEES,
-        ("COMMISSION", "FRAIS BANCAIRES", "COTISATION CARTE", "AGIOS", "BANK FEE", "WISE CHARGES FOR"),
+        ("COMMISSION*", "FRAIS BANCAIRES", "COTISATION CARTE", "AGIOS", "BANK FEE*", "WISE CHARGES FOR"),
     ),
-    (Category.HOUSING, ("LOYER", "RENT", "FONCIA", "NEXITY", "SYNDIC")),
-    (Category.UTILITIES, ("EDF", "ENGIE", "TOTALENERGIES ELEC", "VEOLIA", "SUEZ", "EAU DE PARIS")),
-    (Category.TELECOM, ("FREE MOBILE", "FREE TELECOM", "ORANGE", "SFR", "BOUYGUES TEL", "SOSH", "RED BY")),
+    (Category.HOUSING, ("LOYER*", "RENT", "FONCIA*", "NEXITY*", "SYNDIC")),
+    (Category.UTILITIES, ("EDF", "ENGIE", "TOTALENERGIES ELEC*", "VEOLIA*", "SUEZ", "EAU DE PARIS")),
+    (
+        Category.TELECOM,
+        ("FREE MOBILE", "FREE TELECOM", "ORANGE", "SFR", "BOUYGUES TEL*", "SOSH", "RED BY"),
+    ),
     (
         Category.SUBSCRIPTIONS,
         (
-            "SPOTIFY",
-            "NETFLIX",
-            "DISNEY",
-            "ANTHROPIC",
-            "OPENAI",
-            "BASIC-FIT",
-            "BASIC FIT",
+            "SPOTIFY*",
+            "NETFLIX*",
+            "DISNEY*",
+            "ANTHROPIC*",
+            "OPENAI*",
+            "BASIC FIT*",
             "CANAL",
-            "DEEZER",
-            "ICLOUD",
+            "CANAL PLUS",
+            "DEEZER*",
+            "ICLOUD*",
         ),
     ),
-    (Category.FUEL, ("TOTALENERGIES", "TOTAL ", "SHELL", "ESSO", "BP ", "STATION")),
+    (
+        Category.FUEL,
+        ("TOTALENERGIES*", "TOTAL", "TOTAL ACCESS", "SHELL", "ESSO", "ESSO EXPRESS", "BP", "STATION SERVICE"),
+    ),
     (
         Category.TRANSPORT,
-        ("RATP", "SNCF", "NAVIGO", "UBER", "LIME", "BOLT", "TIER ", "VELIB", "TGV", "OUIGO", "BLABLACAR"),
+        (
+            "RATP*",
+            "SNCF*",
+            "NAVIGO*",
+            "UBER",
+            "UBER TRIP",
+            "LIME",
+            "BOLT",
+            "TIER",
+            "VELIB*",
+            "TGV",
+            "OUIGO*",
+            "BLABLACAR*",
+        ),
     ),
     (
         Category.GROCERIES,
-        ("CARREFOUR", "MONOPRIX", "LIDL", "FRANPRIX", "PICARD", "AUCHAN", "LECLERC", "INTERMARCHE", "CASINO"),
+        (
+            "CARREFOUR*",
+            "MONOPRIX*",
+            "LIDL",
+            "FRANPRIX*",
+            "PICARD",
+            "AUCHAN*",
+            "LECLERC",
+            "E LECLERC",
+            "INTERMARCHE*",
+            "CASINO",
+        ),
     ),
     (
         Category.RESTAURANTS,
-        ("MCDONALD", "DELIVEROO", "UBER EATS", "BIG MAMMA", "PAUL", "BURGER", "PIZZA", "SUSHI", "RESTAURANT"),
+        (
+            "MC DONALD*",
+            "DELIVEROO*",
+            "UBER EATS*",
+            "BIG MAMMA*",
+            "PAUL",
+            "BURGER*",
+            "PIZZA*",
+            "SUSHI*",
+            "RESTAURANT*",
+        ),
     ),
-    (Category.HEALTH, ("PHARMACIE", "DOCTOLIB", "MEDECIN", "DENTISTE", "OPTIQUE", "MUTUELLE")),
-    (Category.TRAVEL, ("AIR FRANCE", "AIRBNB", "BOOKING", "RYANAIR", "EASYJET", "HOTEL", "TRANSAVIA")),
-    (Category.SHOPPING, ("AMAZON", "AMZN", "ZARA", "FNAC", "DECATHLON", "IKEA", "H&M", "UNIQLO", "DARTY")),
+    (Category.HEALTH, ("PHARMACIE*", "DOCTOLIB*", "MEDECIN*", "DENTISTE*", "OPTIQUE*", "MUTUELLE*")),
+    (
+        Category.TRAVEL,
+        ("AIR FRANCE*", "AIRBNB*", "BOOKING*", "RYANAIR*", "EASYJET*", "HOTEL*", "TRANSAVIA*"),
+    ),
+    (
+        Category.SHOPPING,
+        ("AMAZON*", "AMZN*", "ZARA", "FNAC", "DECATHLON*", "IKEA*", "H&M", "UNIQLO*", "DARTY"),
+    ),
 ]
 
 # "UBER" must not swallow "UBER EATS": order the restaurant check first for that pair.
-_PRIORITY_OVERRIDES: list[tuple[str, Category]] = [("UBER EATS", Category.RESTAURANTS)]
+_PRIORITY_OVERRIDES: list[tuple[Category, tuple[str, ...]]] = [(Category.RESTAURANTS, ("UBER EATS*",))]
+
+
+def _pattern(keywords: Iterable[str]) -> re.Pattern[str]:
+    parts = []
+    for keyword in keywords:
+        words = "[ -]*".join(re.escape(word) for word in keyword.rstrip("*").split())
+        parts.append(words if keyword.endswith("*") else rf"{words}(?![A-Z])")
+    return re.compile(rf"(?<![A-Z])(?:{'|'.join(parts)})")
+
+
+_COMPILED = [(category, _pattern(keywords)) for category, keywords in _PRIORITY_OVERRIDES + RULES]
 
 
 def categorize_by_rule(raw_description: str, merchant: str | None = None) -> Category | None:
     """Return the category if a rule matches, otherwise None (the model takes over)."""
-    haystack = f"{raw_description} | {merchant or ''}".upper()
-    for needle, cat in _PRIORITY_OVERRIDES:
-        if needle in haystack:
-            return cat
-    for cat, needles in RULES:
-        if any(n in haystack for n in needles):
-            return cat
+    haystack = strip_accents(f"{raw_description} | {merchant or ''}").upper()
+    for category, pattern in _COMPILED:
+        if pattern.search(haystack):
+            return category
     return None

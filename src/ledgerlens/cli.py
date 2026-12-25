@@ -2,7 +2,7 @@
 
 ledgerlens synth  -o data/samples/synthetic.csv --months 6 --seed 42
 ledgerlens train  data/samples/synthetic.csv -o models/category.joblib
-ledgerlens run    statement.csv [more.csv ...] [--model models/category.joblib] [-o categorised.csv]
+ledgerlens run    statement.csv [more.ofx ...] [--model models/category.joblib] [-o categorised.csv]
 ledgerlens summary categorised.csv
 """
 
@@ -17,7 +17,9 @@ from decimal import Decimal
 from pathlib import Path
 
 from ledgerlens.categorize.model import CategoryModel, train_and_evaluate
-from ledgerlens.ingest.csv import ADAPTERS, read_csv
+from ledgerlens.ingest.csv import read_csv
+from ledgerlens.ingest.qif import DATE_ORDERS
+from ledgerlens.ingest.reader import FORMATS
 from ledgerlens.pipeline import DEFAULT_MODEL_PATH, categorize, load, normalize
 from ledgerlens.schema import Category, Transaction
 from ledgerlens.synth.generate import generate, write_csv
@@ -91,7 +93,10 @@ def cmd_train(a: argparse.Namespace) -> None:
 
 
 def cmd_run(a: argparse.Namespace) -> None:
-    loaded = load(a.statements, fmt=a.format, dedupe=not a.no_dedupe)
+    try:
+        loaded = load(a.statements, fmt=a.format, dedupe=not a.no_dedupe, date_order=a.date_order)
+    except ValueError as exc:  # a file the readers refuse: the message says why, a traceback would not
+        sys.exit(f"ledgerlens: {exc}")
     if loaded.n_sources > 1:
         print(
             f"{loaded.n_sources} exports merged · {loaded.n_dropped} overlapping lines dropped",
@@ -153,7 +158,8 @@ def main(argv: list[str] | None = None) -> None:
 
     rp = s.add_parser("run", help="ingest, normalise and categorise a bank export")
     rp.add_argument("statements", nargs="+", metavar="statement", help="one or more exports")
-    rp.add_argument("--format", default=None, help=f"{' | '.join(ADAPTERS)} (auto-detected by default)")
+    rp.add_argument("--format", default=None, help=f"{' | '.join(FORMATS)} (auto-detected by default)")
+    rp.add_argument("--date-order", choices=DATE_ORDERS, help="QIF only, when its dates fit both orders")
     rp.add_argument(
         "--no-dedupe", action="store_true", help="concatenate several exports without merging overlap"
     )

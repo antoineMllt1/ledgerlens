@@ -2,6 +2,25 @@
 
 All notable changes to LedgerLens. One entry per daily increment.
 
+## 2026-12-25 · Day 5
+
+- Rules match whole words instead of substrings. `RENT` used to file "Boulangerie Laurent" under
+  housing and `ESSO` an espresso under fuel, both with confidence 1.0. On the French names shipped with
+  Faker (`evals/rule_false_positives.py`), the share of full names that trigger a rule goes from 6.3 %
+  to 1.2 %. Paul, Picard and Leclerc still match: they are names and shops.
+- Multi-word keywords also match glued (`PAYPAL *FREEMOBILE`). On the synthetic sample, rules go from
+  0.964 to 0.983 accuracy and the hybrid from 0.968 to 0.987. Read it as a fix for the generator's own
+  PayPal template, not as progress on real data. The model alone stays at 0.223.
+- `ledgerlens run` reads OFX/QFX (SGML and XML, bank and card) and QIF, detected from the content, and
+  the formats can be mixed in one run. No new runtime dependency.
+- OFX: compared with ofxtools on the public samples of three projects (`evals/ofx_crosscheck.py`), 9
+  files are read by both and their 65 lines are identical; 4 more are refused by ofxtools and read here.
+  Investment statements are refused.
+- QIF: day/month or month/day is inferred from the whole file. When every date fits both, the file is
+  refused and `--date-order` settles it. The format carries no currency: EUR is assumed.
+- Limits: no OFX or QIF from a French bank has been tested, QIF has only been run on invented lines, and
+  `NaN` is no longer accepted as an amount. 118 tests.
+
 ## 2026-12-24 · Day 4
 
 - Three new CSV adapters, auto-detected from the header (`ingest/banks.py`): N26 (current layout,

@@ -13,9 +13,11 @@ the order can change when a measurement says it should. Checked items are done.
 - [x] Labelled synthetic generator (descriptor templates, recurring charges, injected anomalies)
 - [x] **Honest evaluation**: merchant-disjoint split (train on some merchants, test on unseen ones), rules-only vs model vs hybrid, confusion matrix in `evals/`
 - [x] Ingest adapters: N26, BoursoBank (Boursorama), Wise CSV exports
-- [ ] Ingest adapters: generic OFX/QIF
+- [x] Ingest adapters: generic OFX/QIF
 - [ ] Ingest adapter: Qonto (blocked on a real header row and sign convention, the public docs give neither)
 - [x] Deduplication of identical lines across overlapping exports
+- [x] Rules match whole words, false positives measured on French names
+- [ ] Rules on person-to-person transfers: Paul, Picard and Leclerc are names and shops
 - [ ] Public real-data benchmark: adapt an open transaction dataset and publish scores
 - [ ] Parquet/DuckDB storage with incremental loads
 

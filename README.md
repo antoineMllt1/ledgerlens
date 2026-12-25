@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/antoineMllt1/ledgerlens/actions/workflows/ci.yml"><img src="https://github.com/antoineMllt1/ledgerlens/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-3776ab?logo=python&logoColor=white" alt="Python 3.11 to 3.13">
-  <img src="https://img.shields.io/badge/tests-72-2ea44f" alt="72 tests">
+  <img src="https://img.shields.io/badge/tests-118-2ea44f" alt="118 tests">
   <img src="https://img.shields.io/badge/status-alpha-f59e0b" alt="Alpha">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
@@ -24,7 +24,7 @@ in [`CHANGELOG.md`](CHANGELOG.md).
 
 ```
 $ ledgerlens run data/samples/synthetic.csv --head 6
-692 transactions · labelled by rule: 671, by model: 21, unlabelled: 0
+692 transactions · labelled by rule: 680, by model: 12, unlabelled: 0
 2026-01-01     -10.09  groceries      1.00  Carrefour Market
 2026-01-01     -27.83  restaurants    1.00  Deliveroo
 2026-01-01     -31.66  groceries      1.00  Franprix
@@ -33,9 +33,10 @@ $ ledgerlens run data/samples/synthetic.csv --head 6
 2026-01-03    -100.44  transport      1.00  SNCF Connect
 ```
 
-- **Ingest** a generic CSV or an export from Revolut, N26, BoursoBank or Wise; the format is detected
-  from the header, and an unknown header is refused rather than guessed. Amounts in `1 234,56`,
-  `1,234.56`, `(12.00)` or `€ 40` all parse. Every line gets a stable id.
+- **Ingest** OFX/QFX, QIF, a generic CSV or a CSV export from Revolut, N26, BoursoBank or Wise. The
+  format is detected from the content, and what cannot be read with certainty is refused rather than
+  guessed: an unknown CSV header, or a QIF whose dates fit both day/month and month/day. Amounts in
+  `1 234,56`, `1,234.56`, `(12.00)` or `€ 40` all parse. Every line gets a stable id.
 - **Merge** overlapping exports: `ledgerlens run jan-mar.csv feb-apr.csv` drops the weeks the two
   files share, and keeps identical lines that sit inside one file (those are real repeats, or
   duplicate charges for the anomaly work to catch).
@@ -94,9 +95,9 @@ counts as wrong.
 
 | strategy | coverage | accuracy on unseen merchants | macro F1 |
 |---|---:|---:|---:|
-| rules only | 0.970 | 0.964 | 0.906 |
+| rules only | 0.983 | 0.983 | 0.918 |
 | model only | 1.000 | **0.223** | 0.092 |
-| hybrid (production) | 1.000 | 0.968 | 0.939 |
+| hybrid (production) | 1.000 | 0.987 | 0.954 |
 
 The model alone, on a merchant it has never seen, is right 22 % of the time. It has learned
 merchant names, not what a category looks like. The rules' score is not a triumph either: the
@@ -105,6 +106,13 @@ miss. The honest claim today is: *the pipeline works end to end, the measurement
 place, and it already shows the model is not pulling its weight on unseen merchants*. Next:
 a public real-data benchmark, which is the only thing that can test the rules fairly.
 Full tables and confusion matrices: [`evals/results/merchant_disjoint.md`](evals/results/merchant_disjoint.md).
+
+One weakness of the rules can be measured without a bank export: a person's name should never trigger
+one. On the French names shipped with Faker
+([`evals/rule_false_positives.py`](evals/rule_false_positives.py)), matching keywords as substrings
+puts **6.3 %** of full names in a category with confidence 1.0 (Laurent is housing because of `RENT`,
+Hubert is transport because of `UBER`). Matching whole words brings it down to **1.2 %**. What is left
+is real ambiguity: Paul, Picard and Leclerc are names and shops.
 
 ## Design choices
 
@@ -126,16 +134,18 @@ Full tables and confusion matrices: [`evals/results/merchant_disjoint.md`](evals
 | [`src/ledgerlens/schema.py`](src/ledgerlens/schema.py) | `Transaction` and `Category`, the contract between every stage |
 | [`src/ledgerlens/ingest/csv.py`](src/ledgerlens/ingest/csv.py) | CSV reading, format detection, generic and Revolut adapters |
 | [`src/ledgerlens/ingest/banks.py`](src/ledgerlens/ingest/banks.py) | N26, BoursoBank and Wise adapters |
+| [`src/ledgerlens/ingest/ofx.py`](src/ledgerlens/ingest/ofx.py), [`qif.py`](src/ledgerlens/ingest/qif.py) | OFX/QFX and QIF readers |
+| [`src/ledgerlens/ingest/reader.py`](src/ledgerlens/ingest/reader.py) | Format sniffing, one entry point for every file |
 | [`src/ledgerlens/ingest/parsing.py`](src/ledgerlens/ingest/parsing.py) | Amounts, dates, repeated column names |
 | [`src/ledgerlens/ingest/dedupe.py`](src/ledgerlens/ingest/dedupe.py) | Multiset merge of overlapping exports |
 | [`src/ledgerlens/normalize/merchant.py`](src/ledgerlens/normalize/merchant.py) | Merchant normalisation |
-| [`src/ledgerlens/categorize/rules.py`](src/ledgerlens/categorize/rules.py) | Keyword rules |
+| [`src/ledgerlens/categorize/rules.py`](src/ledgerlens/categorize/rules.py) | Whole-word keyword rules |
 | [`src/ledgerlens/categorize/model.py`](src/ledgerlens/categorize/model.py) | Char-n-gram model, training, held-out scorecard, save/load |
 | [`src/ledgerlens/categorize/evaluate.py`](src/ledgerlens/categorize/evaluate.py) | Merchant-disjoint folds, rules vs model vs hybrid, confusion matrices |
 | [`src/ledgerlens/pipeline.py`](src/ledgerlens/pipeline.py) | ingest → normalise → categorise |
 | [`src/ledgerlens/synth/generate.py`](src/ledgerlens/synth/generate.py) | Labelled synthetic statements with anomalies |
 | [`src/ledgerlens/cli.py`](src/ledgerlens/cli.py) | `synth`, `train`, `run`, `summary` |
-| [`tests/`](tests) | 72 tests, no network, run in under 10 s |
+| [`tests/`](tests) | 118 tests, no network, run in under 10 s |
 | [`evals/`](evals) | Scripts behind every number above, results committed |
 | [`data/samples/synthetic.csv`](data/samples/synthetic.csv) | 12 months, 692 lines, 20 labelled anomalies |
 

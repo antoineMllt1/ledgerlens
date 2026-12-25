@@ -5,6 +5,7 @@ import pytest
 from ledgerlens.categorize.model import CategoryModel, train_and_evaluate
 from ledgerlens.categorize.rules import categorize_by_rule
 from ledgerlens.ingest.csv import read_csv
+from ledgerlens.normalize.merchant import normalize_merchant
 from ledgerlens.pipeline import categorize, normalize
 from ledgerlens.schema import Category
 from ledgerlens.synth.generate import generate, write_csv
@@ -26,6 +27,45 @@ from ledgerlens.synth.generate import generate, write_csv
 )
 def test_rules(raw: str, expected: Category | None) -> None:
     assert categorize_by_rule(raw) == expected
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "CB BOULANGERIE LAURENT",  # RENT
+        "VIR SEPA HUBERT BESSON",  # UBER, ESSO
+        "CB ESPRESSO BAR",  # ESSO
+        "CB INDIGO STATIONNEMENT",  # STATION
+        "CB STATION F",
+        "PRLV SEPA SYNDICAT CFDT",  # SYNDIC
+        "CB BIJOUTIER DURAND",  # TIER
+        "CB L ORANGERIE",  # ORANGE
+        "CB PAULINE COIFFURE",  # PAUL
+    ],
+)
+def test_keyword_inside_a_longer_word_does_not_fire(raw: str) -> None:
+    assert categorize_by_rule(raw, normalize_merchant(raw)) is None
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("PAYPAL *UBEREATS", Category.RESTAURANTS),  # glued by the wrapper
+        ("PAYPAL *FREEMOBILE", Category.TELECOM),
+        ("CB BASIC-FIT PARIS", Category.SUBSCRIPTIONS),
+        ("PAYPAL *CARREFOURMA", Category.GROCERIES),  # glued and truncated
+        ("STRIPE *SNCFCONNECT PARIS", Category.TRANSPORT),
+        ("LIDL1187", Category.GROCERIES),  # store number stuck to the name
+        ("CB E.LECLERC 12/03", Category.GROCERIES),
+        ("CB ELECLERC DRIVE", Category.GROCERIES),
+        ("CB MCDONALD'S 1203", Category.RESTAURANTS),
+        ("PRLV SEPA BOUYGUES TELECOM", Category.TELECOM),
+        ("VIR ACME SAS REF Rémunération mars", Category.INCOME),  # accent only in the raw text
+        ("ORANGE", Category.TELECOM),
+    ],
+)
+def test_whole_word_rules_still_catch_glued_and_truncated_names(raw: str, expected: Category) -> None:
+    assert categorize_by_rule(raw, normalize_merchant(raw)) is expected
 
 
 @pytest.fixture(scope="module")

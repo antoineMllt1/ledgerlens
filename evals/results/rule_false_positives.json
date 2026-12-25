@@ -1,0 +1,47 @@
+{
+  "faker": "40.83.0",
+  "first_names": 215,
+  "last_names": 400,
+  "matchers": {
+    "substring": {
+      "full_name_rate": 0.0628,
+      "first_names": [
+        "Laurent",
+        "Paul",
+        "Paulette",
+        "Pauline"
+      ],
+      "last_names": [
+        "Aubert",
+        "Besson",
+        "Carpentier",
+        "Charpentier",
+        "Chartier",
+        "Gautier",
+        "Hubert",
+        "Joubert",
+        "Laurent",
+        "Leclerc",
+        "Leclercq",
+        "Parent",
+        "Paul",
+        "Pelletier",
+        "Peltier",
+        "Picard",
+        "Potier",
+        "Pottier"
+      ]
+    },
+    "word": {
+      "full_name_rate": 0.0121,
+      "first_names": [
+        "Paul"
+      ],
+      "last_names": [
+        "Leclerc",
+        "Paul",
+        "Picard"
+      ]
+    }
+  }
+}

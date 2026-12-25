@@ -30,6 +30,9 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6"]
+# For the scripts in evals/ only, pinned so their figures reproduce: Faker is a list of French names,
+# ofxtools the reference the OFX reader is compared with.
+evals = ["faker==40.83.0", "ofxtools==1.2.1"]
 
 [project.scripts]
 ledgerlens = "ledgerlens.cli:main"

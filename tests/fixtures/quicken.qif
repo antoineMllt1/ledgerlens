@@ -1,0 +1,29 @@
+!Account
+NJoint
+TBank
+^
+!Type:Bank
+D01/10/26
+T500.00
+CX
+POpening Balance
+L[Joint]
+^
+D03/11/26
+T-1,100.00
+PPRLV SEPA FONCIA
+MLoyer novembre
+^
+D14/11/26
+T-60.00
+PCARREFOUR MARKET
+SCourses
+$-45.00
+SMaison
+$-15.00
+^
+D28/11/26
+T2,150.00
+PVIR SEPA ACME SAS
+MVIR SEPA ACME SAS SALAIRE NOVEMBRE
+^
