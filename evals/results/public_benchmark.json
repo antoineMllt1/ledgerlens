@@ -1,0 +1,295 @@
+{
+  "test_rows": 20000,
+  "test_rows_mapped": 11381,
+  "test_rows_unseen_merchant": 1245,
+  "train_descriptors": 154361,
+  "train_rows": 23435,
+  "class_counts": {
+    "shopping": 5225,
+    "restaurants": 2118,
+    "travel": 1556,
+    "groceries": 851,
+    "telecom": 495,
+    "utilities": 425,
+    "transport": 335,
+    "fuel": 218,
+    "health": 158
+  },
+  "scores": {
+    "all transactions": {
+      "best constant answer": {
+        "n": 11381,
+        "coverage": 1.0,
+        "accuracy": 0.4591,
+        "margin": 0.0092,
+        "precision_on_labelled": 0.4591,
+        "macro_f1": 0.0699
+      },
+      "rules": {
+        "n": 11381,
+        "coverage": 0.2465,
+        "accuracy": 0.2415,
+        "margin": 0.0079,
+        "precision_on_labelled": 0.98,
+        "macro_f1": 0.1342
+      },
+      "model, synthetic training": {
+        "n": 11381,
+        "coverage": 1.0,
+        "accuracy": 0.2276,
+        "margin": 0.0077,
+        "precision_on_labelled": 0.2276,
+        "macro_f1": 0.133
+      },
+      "hybrid, synthetic training (README default)": {
+        "n": 11381,
+        "coverage": 1.0,
+        "accuracy": 0.2547,
+        "margin": 0.008,
+        "precision_on_labelled": 0.2547,
+        "macro_f1": 0.1655
+      },
+      "model, real training": {
+        "n": 11381,
+        "coverage": 1.0,
+        "accuracy": 0.7995,
+        "margin": 0.0074,
+        "precision_on_labelled": 0.7995,
+        "macro_f1": 0.7739
+      },
+      "hybrid, real training": {
+        "n": 11381,
+        "coverage": 1.0,
+        "accuracy": 0.8555,
+        "margin": 0.0065,
+        "precision_on_labelled": 0.8555,
+        "macro_f1": 0.8042
+      }
+    },
+    "merchants never seen before": {
+      "best constant answer": {
+        "n": 1245,
+        "coverage": 1.0,
+        "accuracy": 0.494,
+        "margin": 0.0278,
+        "precision_on_labelled": 0.494,
+        "macro_f1": 0.0735
+      },
+      "rules": {
+        "n": 1245,
+        "coverage": 0.0627,
+        "accuracy": 0.0562,
+        "margin": 0.0128,
+        "precision_on_labelled": 0.8974,
+        "macro_f1": 0.0434
+      },
+      "model, synthetic training": {
+        "n": 1245,
+        "coverage": 1.0,
+        "accuracy": 0.0418,
+        "margin": 0.0111,
+        "precision_on_labelled": 0.0418,
+        "macro_f1": 0.0316
+      },
+      "hybrid, synthetic training (README default)": {
+        "n": 1245,
+        "coverage": 1.0,
+        "accuracy": 0.094,
+        "margin": 0.0162,
+        "precision_on_labelled": 0.094,
+        "macro_f1": 0.067
+      },
+      "model, real training": {
+        "n": 1245,
+        "coverage": 1.0,
+        "accuracy": 0.7446,
+        "margin": 0.0242,
+        "precision_on_labelled": 0.7446,
+        "macro_f1": 0.6659
+      },
+      "hybrid, real training": {
+        "n": 1245,
+        "coverage": 1.0,
+        "accuracy": 0.743,
+        "margin": 0.0243,
+        "precision_on_labelled": 0.743,
+        "macro_f1": 0.6591
+      }
+    }
+  },
+  "synthetic_model_accuracy_by_constant_amount": {
+    "-5": 0.2179,
+    "-30": 0.2276,
+    "-150": 0.2167
+  },
+  "real_model_recall_by_class": {
+    "fuel": 0.6606,
+    "groceries": 0.7368,
+    "health": 0.8228,
+    "restaurants": 0.8527,
+    "shopping": 0.7278,
+    "telecom": 0.9879,
+    "transport": 0.9313,
+    "travel": 0.8785,
+    "utilities": 0.9906
+  },
+  "rule_rows_fired": 3292,
+  "rule_disagreements": [
+    {
+      "rule_says": "transport",
+      "network_says": "travel",
+      "maps_to": "not mapped",
+      "rows": 371
+    },
+    {
+      "rule_says": "subscriptions",
+      "network_says": "computer software stores",
+      "maps_to": "not mapped",
+      "rows": 42
+    },
+    {
+      "rule_says": "restaurants",
+      "network_says": "durable goods not elsewhere classified",
+      "maps_to": "not mapped",
+      "rows": 23
+    },
+    {
+      "rule_says": "restaurants",
+      "network_says": "grocery stores supermarkets",
+      "maps_to": "groceries",
+      "rows": 20
+    },
+    {
+      "rule_says": "travel",
+      "network_says": "travel",
+      "maps_to": "not mapped",
+      "rows": 14
+    },
+    {
+      "rule_says": "travel",
+      "network_says": "eating places restaurants",
+      "maps_to": "restaurants",
+      "rows": 13
+    },
+    {
+      "rule_says": "telecom",
+      "network_says": "fast food restaurants",
+      "maps_to": "restaurants",
+      "rows": 9
+    },
+    {
+      "rule_says": "subscriptions",
+      "network_says": "cable satellite other pay television radio svcs",
+      "maps_to": "not mapped",
+      "rows": 9
+    },
+    {
+      "rule_says": "shopping",
+      "network_says": "direct marketing continuity subscription merchants",
+      "maps_to": "not mapped",
+      "rows": 8
+    },
+    {
+      "rule_says": "restaurants",
+      "network_says": "industrial supplies not elsewhere classified",
+      "maps_to": "not mapped",
+      "rows": 8
+    },
+    {
+      "rule_says": "subscriptions",
+      "network_says": "lodging",
+      "maps_to": "travel",
+      "rows": 4
+    },
+    {
+      "rule_says": "groceries",
+      "network_says": "lodging",
+      "maps_to": "travel",
+      "rows": 3
+    },
+    {
+      "rule_says": "restaurants",
+      "network_says": "misc food store convenience mrkt splty vendng macs",
+      "maps_to": "groceries",
+      "rows": 3
+    },
+    {
+      "rule_says": "restaurants",
+      "network_says": "computer software stores",
+      "maps_to": "not mapped",
+      "rows": 2
+    },
+    {
+      "rule_says": "transport",
+      "network_says": "recreation services not elsewhere classified",
+      "maps_to": "not mapped",
+      "rows": 2
+    },
+    {
+      "rule_says": "travel",
+      "network_says": "autograph",
+      "maps_to": "not mapped",
+      "rows": 2
+    },
+    {
+      "rule_says": "restaurants",
+      "network_says": "media booksmoviesmusic",
+      "maps_to": "not mapped",
+      "rows": 1
+    },
+    {
+      "rule_says": "groceries",
+      "network_says": "bar lounge disco nightclub tavern alcoholic drinks",
+      "maps_to": "restaurants",
+      "rows": 1
+    },
+    {
+      "rule_says": "fuel",
+      "network_says": "eating places restaurants",
+      "maps_to": "restaurants",
+      "rows": 1
+    },
+    {
+      "rule_says": "fees",
+      "network_says": "organizations charitable and social services",
+      "maps_to": "not mapped",
+      "rows": 1
+    },
+    {
+      "rule_says": "transport",
+      "network_says": "other services not elsewhere classified",
+      "maps_to": "not mapped",
+      "rows": 1
+    },
+    {
+      "rule_says": "travel",
+      "network_says": "associations civic social and fraternal",
+      "maps_to": "not mapped",
+      "rows": 1
+    },
+    {
+      "rule_says": "subscriptions",
+      "network_says": "eating places restaurants",
+      "maps_to": "restaurants",
+      "rows": 1
+    },
+    {
+      "rule_says": "shopping",
+      "network_says": "large digital goods merchant",
+      "maps_to": "not mapped",
+      "rows": 1
+    },
+    {
+      "rule_says": "restaurants",
+      "network_says": "autograph",
+      "maps_to": "not mapped",
+      "rows": 1
+    },
+    {
+      "rule_says": "telecom",
+      "network_says": "automobile parking lots and garages",
+      "maps_to": "transport",
+      "rows": 1
+    }
+  ]
+}

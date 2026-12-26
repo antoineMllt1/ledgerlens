@@ -27,11 +27,37 @@ Read it as two findings, not one:
    classes. It memorises merchant strings. Amount and SEPA-template features carry a little signal
    (utilities, subscriptions), nothing more.
 2. The rules look excellent only because the synthetic generator and the rule list share the same
-   merchant catalogue. This split cannot expose that leak; `public_benchmark.py` will.
+   merchant catalogue. This split cannot expose that leak; `public_benchmark.py` does.
 
 Four classes (income, transfers, housing, fees) come from a single synthetic merchant each, so in
 the fold that holds that merchant out nothing can learn them. They are listed in the report rather
 than averaged away.
+
+## `public_benchmark.py`
+
+```bash
+python evals/public_benchmark.py   # downloads 1.5 MB once → results/public_benchmark.{json,md}
+```
+
+Real card transactions of the State of Delaware (public domain), labelled by the card network. Results
+in [`results/public_benchmark.md`](results/public_benchmark.md). How it is built:
+
+- **Source.** The state portal export is 277 MB. The script uses the extract published by Surya Parida
+  with [his EmbeddingGemma experiment](https://github.com/Surya-sourav/EmbeddingGemma-2ReliabilityOnTransaction_Categorization),
+  pinned by commit and SHA-256. Nothing from it is committed here.
+- **Split.** By date, as made by the extract: train on descriptors from before 2025-09-04, test on
+  20,000 transactions drawn after. "Never seen" uses the merchant names that come with the extract.
+- **Labels.** Network categories are mapped to ours in `MAPPING`, written before looking at any score.
+  When one fits two of our categories (Costco, Amtrak and Expedia under "travel"), it is left out:
+  11,381 of the 20,000 transactions remain. Another mapping would give other figures.
+- **Training rows.** One per merchant and category, otherwise Amazon order codes are most of the data.
+
+Limits: American descriptors; no amounts in the extract, so a constant is used (changing it moves the
+synthetic model between 0.217 and 0.228); no income, transfers, housing, fees or subscriptions. The
+model trained on real data chooses between 9 categories, the synthetic one between 15. Network labels
+are not perfect either: a hotel restaurant can be filed under lodging.
+
+It is not run in CI, which stays offline: only the scoring functions are tested there.
 
 ## `rule_false_positives.py`
 
@@ -60,5 +86,4 @@ French bank.
 
 ## Planned
 
-- `public_benchmark.py`: adapt an open transaction dataset and report the same metrics.
 - `anomaly_eval.py`: precision/recall of each detector on the synthetic anomaly labels.

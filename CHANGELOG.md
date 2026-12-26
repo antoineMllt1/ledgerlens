@@ -2,6 +2,22 @@
 
 All notable changes to LedgerLens. One entry per daily increment.
 
+## 2026-12-26 · Day 6
+
+- First benchmark on real data (`evals/public_benchmark.py`): card transactions of the State of
+  Delaware, public domain, labelled by the card network. 20,000 transactions, 11,381 with a category
+  that maps to ours, 1,245 from merchants absent from the earlier data.
+- The default setup fails it. Trained on the synthetic sample, the hybrid gets **0.094** on merchants
+  never seen and 0.255 overall; a constant answer gets 0.494 and 0.459.
+- The same hybrid trained on 23,435 real rows gets **0.743** on merchants never seen and 0.856 overall.
+  The training data was the problem. The default model has not been replaced yet.
+- Two rule bugs found in the past data and fixed: `BP` matched inside order codes
+  (`AMAZON MKTPL*1A1BP71P3` was fuel) and `RENT` filed "Rent A Car" under housing. Precision of the
+  rules on the later transactions goes from 0.954 to 0.980. A station written `BP41599`, with no
+  space, is now left to the model.
+- Limits: American descriptors, no amounts, 9 of 15 categories. Not run in CI, which stays offline.
+  134 tests.
+
 ## 2026-12-25 · Day 5
 
 - Rules match whole words instead of substrings. `RENT` used to file "Boulangerie Laurent" under

@@ -46,6 +46,7 @@ packages = ["src/ledgerlens"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["evals"]
 addopts = "-q"
 
 [tool.ruff]

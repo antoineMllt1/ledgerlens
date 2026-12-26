@@ -41,6 +41,9 @@ def test_rules(raw: str, expected: Category | None) -> None:
         "CB BIJOUTIER DURAND",  # TIER
         "CB L ORANGERIE",  # ORANGE
         "CB PAULINE COIFFURE",  # PAUL
+        "CDW GOVT #AC3BP1W",  # BP, inside an order code
+        "CDW GOVT #BP00315",
+        "CMD 7SFR21",  # SFR
     ],
 )
 def test_keyword_inside_a_longer_word_does_not_fire(raw: str) -> None:
@@ -62,6 +65,12 @@ def test_keyword_inside_a_longer_word_does_not_fire(raw: str) -> None:
         ("PRLV SEPA BOUYGUES TELECOM", Category.TELECOM),
         ("VIR ACME SAS REF Rémunération mars", Category.INCOME),  # accent only in the raw text
         ("ORANGE", Category.TELECOM),
+        ("AMAZON MKTPL*1A1BP71P3", Category.SHOPPING),  # BP is part of the order code
+        ("BP#8372 LYON", Category.FUEL),
+        ("CB BP 12/03 PARIS", Category.FUEL),
+        ("CB TGV6201 PARIS", Category.TRANSPORT),  # train number stuck to the name
+        ("CB RENT A CAR PARIS", Category.TRAVEL),  # a car rental chain, not a rent
+        ("VIR SEPA RENT MARCH", Category.HOUSING),
     ],
 )
 def test_whole_word_rules_still_catch_glued_and_truncated_names(raw: str, expected: Category) -> None:

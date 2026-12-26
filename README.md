@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/antoineMllt1/ledgerlens/actions/workflows/ci.yml"><img src="https://github.com/antoineMllt1/ledgerlens/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-3776ab?logo=python&logoColor=white" alt="Python 3.11 to 3.13">
-  <img src="https://img.shields.io/badge/tests-118-2ea44f" alt="118 tests">
+  <img src="https://img.shields.io/badge/tests-134-2ea44f" alt="134 tests">
   <img src="https://img.shields.io/badge/status-alpha-f59e0b" alt="Alpha">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
@@ -102,10 +102,30 @@ counts as wrong.
 The model alone, on a merchant it has never seen, is right 22 % of the time. It has learned
 merchant names, not what a category looks like. The rules' score is not a triumph either: the
 synthetic generator and the rule list share the same merchant catalogue, so the rules cannot
-miss. The honest claim today is: *the pipeline works end to end, the measurement machinery is in
-place, and it already shows the model is not pulling its weight on unseen merchants*. Next:
-a public real-data benchmark, which is the only thing that can test the rules fairly.
-Full tables and confusion matrices: [`evals/results/merchant_disjoint.md`](evals/results/merchant_disjoint.md).
+miss. Full tables and confusion matrices: [`evals/results/merchant_disjoint.md`](evals/results/merchant_disjoint.md).
+
+### On real transactions, the default model fails
+
+[`evals/public_benchmark.py`](evals/public_benchmark.py) scores the same code on real card
+transactions: the purchase cards of the State of Delaware (public domain), where the card network
+gives the category of each merchant. 11,381 transactions have a category that maps to one of ours,
+and 1,245 of them come from a merchant absent from the earlier data.
+
+| strategy | all transactions | merchants never seen |
+|---|---:|---:|
+| best constant answer | 0.459 | 0.494 |
+| rules only | 0.241 | 0.056 |
+| hybrid, trained on the synthetic sample (the commands above) | 0.255 | **0.094** |
+| hybrid, trained on real past transactions | 0.856 | **0.743** |
+
+Trained on the synthetic sample, LedgerLens does worse than always giving the same answer. The same
+model trained on 23,435 real rows labels 74 % of the merchants it has never seen correctly, so the
+problem was the training data, not the character n-grams. The rules are right 98 % of the time when
+they fire, but they were written for French statements and label only a quarter of these.
+
+Read it with its limits: American descriptors, no amounts, 9 of the 15 categories, and a model that
+is trained and tested on the same buyers. It says nothing yet about a French statement. Full tables:
+[`evals/results/public_benchmark.md`](evals/results/public_benchmark.md).
 
 One weakness of the rules can be measured without a bank export: a person's name should never trigger
 one. On the French names shipped with Faker
@@ -145,7 +165,7 @@ is real ambiguity: Paul, Picard and Leclerc are names and shops.
 | [`src/ledgerlens/pipeline.py`](src/ledgerlens/pipeline.py) | ingest → normalise → categorise |
 | [`src/ledgerlens/synth/generate.py`](src/ledgerlens/synth/generate.py) | Labelled synthetic statements with anomalies |
 | [`src/ledgerlens/cli.py`](src/ledgerlens/cli.py) | `synth`, `train`, `run`, `summary` |
-| [`tests/`](tests) | 118 tests, no network, run in under 10 s |
+| [`tests/`](tests) | 134 tests, no network, run in under 10 s |
 | [`evals/`](evals) | Scripts behind every number above, results committed |
 | [`data/samples/synthetic.csv`](data/samples/synthetic.csv) | 12 months, 692 lines, 20 labelled anomalies |
 

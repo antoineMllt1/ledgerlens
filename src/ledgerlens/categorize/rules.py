@@ -10,12 +10,16 @@ questions it. Matched as substrings, `RENT` files "Boulangerie Laurent" under ho
 files an espresso under fuel. The spelling of a keyword says how it matches:
 
 - `RENT`: the whole word. Digits do not count as letters, so `LIDL` still matches `LIDL1187`.
+- `SFR`, `BP`: order codes are full of short letter runs, and `AMAZON MKTPL*1A1BP71P3` is not a petrol
+  station. Up to three letters, a digit stuck in front blocks the match (`TGV6201` still matches); for
+  two letters, a digit stuck behind does too.
 - `SNCF*`: any word starting with it (`SNCFCONNECT`). Only for keywords no ordinary word or name
   starts with.
 - `FREE MOBILE`: a space matches a space, a hyphen or nothing, since PayPal and Stripe glue the
   words of a merchant together (`PAYPAL *FREEMOBILE`).
 
-`evals/rule_false_positives.py` measures what this buys on French names.
+`evals/rule_false_positives.py` measures what this buys on French names, and
+`evals/public_benchmark.py` how often the rules agree with the card network on real transactions.
 """
 
 from __future__ import annotations
@@ -118,14 +122,21 @@ RULES: list[tuple[Category, tuple[str, ...]]] = [
     ),
 ]
 
-# "UBER" must not swallow "UBER EATS": order the restaurant check first for that pair.
-_PRIORITY_OVERRIDES: list[tuple[Category, tuple[str, ...]]] = [(Category.RESTAURANTS, ("UBER EATS*",))]
+# Checked first: "UBER" must not swallow "UBER EATS", nor "RENT" the car rental chains.
+_PRIORITY_OVERRIDES: list[tuple[Category, tuple[str, ...]]] = [
+    (Category.RESTAURANTS, ("UBER EATS*",)),
+    (Category.TRAVEL, ("RENT A CAR*",)),
+]
 
 
 def _pattern(keywords: Iterable[str]) -> re.Pattern[str]:
     parts = []
     for keyword in keywords:
         words = "[ -]*".join(re.escape(word) for word in keyword.rstrip("*").split())
+        if len(keyword) <= 3:
+            words = rf"(?<!\d){words}"
+        if len(keyword) <= 2:
+            words = rf"{words}(?!\d)"
         parts.append(words if keyword.endswith("*") else rf"{words}(?![A-Z])")
     return re.compile(rf"(?<![A-Z])(?:{'|'.join(parts)})")
 
