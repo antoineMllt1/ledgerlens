@@ -47,10 +47,16 @@ in [`results/public_benchmark.md`](results/public_benchmark.md). How it is built
   pinned by commit and SHA-256. Nothing from it is committed here.
 - **Split.** By date, as made by the extract: train on descriptors from before 2025-09-04, test on
   20,000 transactions drawn after. "Never seen" uses the merchant names that come with the extract.
-- **Labels.** Network categories are mapped to ours in `MAPPING`, written before looking at any score.
+- **Labels.** Network categories are mapped to ours in `MAPPING` (`ledgerlens.categorize.public_data`), written before looking at any score.
   When one fits two of our categories (Costco, Amtrak and Expedia under "travel"), it is left out:
   11,381 of the 20,000 transactions remain. Another mapping would give other figures.
 - **Training rows.** One per merchant and category, otherwise Amazon order codes are most of the data.
+- **Model.** The one `ledgerlens train` builds, by the same function. Its "unsure" threshold is chosen by
+  5-fold cross-validation on past merchants, on the lines no rule labels, for a precision of 0.90. The
+  later transactions play no part in that choice: there the precision comes out at 0.904, and 0.887 on
+  merchants never seen.
+- **Lines with no clear category.** The 8,619 transactions left out of the scores still say something:
+  a good "unsure" would decline most of them. On those no rule labels, the model answers 49 %.
 
 Limits: American descriptors; no amounts in the extract, so a constant is used (changing it moves the
 synthetic model between 0.217 and 0.228); no income, transfers, housing, fees or subscriptions. The

@@ -2,6 +2,23 @@
 
 All notable changes to LedgerLens. One entry per daily increment.
 
+## 2026-12-27 · Day 7
+
+- `ledgerlens train` without a file now builds the default model from real card purchases (23,435 public
+  rows, 1.2 MB download, about a minute) instead of the synthetic sample. The data and its mapping moved
+  from the benchmark script to `categorize/public_data.py`. Training on your own CSV still works.
+- The model can say "unsure". Below its threshold a line gets no category, and the guess goes to a new
+  `category_suggestion` column. The threshold (0.53) is the lowest that is right 90 % of the time in
+  cross-validation on held-out merchants; `--min-confidence` overrides it.
+- On the later transactions of the benchmark, the default labels 78 % of the lines and is right **0.928**
+  of the time, 0.888 on merchants never seen (always answering: 0.856 and 0.744). The price: 0.725 of all
+  lines get the right category instead of 0.856.
+- Transfers, cheques, cash withdrawals and incoming money are always unsure unless a rule knows them: the
+  training data holds card purchases only.
+- Limits: on lines with no clear category of ours, the model still answers 49 % of the time. Nothing is
+  measured on real French descriptors, and on the synthetic French sample it files a truncated
+  `TOTALENERGI` under shopping. 149 tests.
+
 ## 2026-12-26 · Day 6
 
 - First benchmark on real data (`evals/public_benchmark.py`): card transactions of the State of

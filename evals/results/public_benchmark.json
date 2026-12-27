@@ -4,6 +4,12 @@
   "test_rows_unseen_merchant": 1245,
   "train_descriptors": 154361,
   "train_rows": 23435,
+  "threshold": 0.5298,
+  "threshold_cross_validation": {
+    "rows": 21569,
+    "answered": 0.7478,
+    "precision": 0.9
+  },
   "class_counts": {
     "shopping": 5225,
     "restaurants": 2118,
@@ -41,7 +47,7 @@
         "precision_on_labelled": 0.2276,
         "macro_f1": 0.133
       },
-      "hybrid, synthetic training (README default)": {
+      "hybrid, synthetic training": {
         "n": 11381,
         "coverage": 1.0,
         "accuracy": 0.2547,
@@ -52,18 +58,26 @@
       "model, real training": {
         "n": 11381,
         "coverage": 1.0,
-        "accuracy": 0.7995,
+        "accuracy": 0.7976,
         "margin": 0.0074,
-        "precision_on_labelled": 0.7995,
-        "macro_f1": 0.7739
+        "precision_on_labelled": 0.7976,
+        "macro_f1": 0.7733
       },
-      "hybrid, real training": {
+      "hybrid, real training, always answers": {
         "n": 11381,
         "coverage": 1.0,
-        "accuracy": 0.8555,
+        "accuracy": 0.8558,
         "margin": 0.0065,
-        "precision_on_labelled": 0.8555,
-        "macro_f1": 0.8042
+        "precision_on_labelled": 0.8558,
+        "macro_f1": 0.8047
+      },
+      "default: hybrid, real training, may say unsure": {
+        "n": 11381,
+        "coverage": 0.7815,
+        "accuracy": 0.725,
+        "margin": 0.0082,
+        "precision_on_labelled": 0.9277,
+        "macro_f1": 0.7944
       }
     },
     "merchants never seen before": {
@@ -91,7 +105,7 @@
         "precision_on_labelled": 0.0418,
         "macro_f1": 0.0316
       },
-      "hybrid, synthetic training (README default)": {
+      "hybrid, synthetic training": {
         "n": 1245,
         "coverage": 1.0,
         "accuracy": 0.094,
@@ -102,18 +116,82 @@
       "model, real training": {
         "n": 1245,
         "coverage": 1.0,
-        "accuracy": 0.7446,
+        "accuracy": 0.7454,
         "margin": 0.0242,
-        "precision_on_labelled": 0.7446,
-        "macro_f1": 0.6659
+        "precision_on_labelled": 0.7454,
+        "macro_f1": 0.6661
       },
-      "hybrid, real training": {
+      "hybrid, real training, always answers": {
         "n": 1245,
         "coverage": 1.0,
-        "accuracy": 0.743,
-        "margin": 0.0243,
-        "precision_on_labelled": 0.743,
+        "accuracy": 0.7438,
+        "margin": 0.0242,
+        "precision_on_labelled": 0.7438,
+        "macro_f1": 0.6593
+      },
+      "default: hybrid, real training, may say unsure": {
+        "n": 1245,
+        "coverage": 0.7357,
+        "accuracy": 0.653,
+        "margin": 0.0264,
+        "precision_on_labelled": 0.8876,
         "macro_f1": 0.6591
+      }
+    }
+  },
+  "abstention": {
+    "always answer": {
+      "threshold": 0.0,
+      "mapped category": {
+        "n": 8576,
+        "answered": 0.9999,
+        "precision": 0.8152
+      },
+      "mapped, merchant never seen": {
+        "n": 1167,
+        "answered": 1.0,
+        "precision": 0.7335
+      },
+      "no clear category": {
+        "n": 8132,
+        "answered": 1.0,
+        "precision": null
+      }
+    },
+    "default threshold": {
+      "threshold": 0.5298,
+      "mapped category": {
+        "n": 8576,
+        "answered": 0.71,
+        "precision": 0.9036
+      },
+      "mapped, merchant never seen": {
+        "n": 1167,
+        "answered": 0.7181,
+        "precision": 0.8866
+      },
+      "no clear category": {
+        "n": 8132,
+        "answered": 0.4864,
+        "precision": null
+      }
+    },
+    "stricter": {
+      "threshold": 0.8,
+      "mapped category": {
+        "n": 8576,
+        "answered": 0.4693,
+        "precision": 0.9252
+      },
+      "mapped, merchant never seen": {
+        "n": 1167,
+        "answered": 0.4799,
+        "precision": 0.95
+      },
+      "no clear category": {
+        "n": 8132,
+        "answered": 0.1584,
+        "precision": null
       }
     }
   },
@@ -123,14 +201,14 @@
     "-150": 0.2167
   },
   "real_model_recall_by_class": {
-    "fuel": 0.6606,
+    "fuel": 0.656,
     "groceries": 0.7368,
-    "health": 0.8228,
-    "restaurants": 0.8527,
-    "shopping": 0.7278,
+    "health": 0.8291,
+    "restaurants": 0.8532,
+    "shopping": 0.724,
     "telecom": 0.9879,
     "transport": 0.9313,
-    "travel": 0.8785,
+    "travel": 0.8766,
     "utilities": 0.9906
   },
   "rule_rows_fired": 3292,

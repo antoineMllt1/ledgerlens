@@ -52,7 +52,12 @@ class Transaction(BaseModel):
     merchant: str | None = Field(default=None, description="Normalised merchant name.")
     category: Category | None = None
     category_confidence: float | None = Field(default=None, ge=0.0, le=1.0)
-    category_source: str | None = Field(default=None, description="'rule', 'model' or 'manual'.")
+    category_source: str | None = Field(
+        default=None, description="'rule', 'model', 'manual', or 'unsure' when the model declined to answer."
+    )
+    category_suggestion: Category | None = Field(
+        default=None, description="The model's best guess on an 'unsure' line. For a reviewer, not a label."
+    )
 
     @field_validator("currency")
     @classmethod

@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/antoineMllt1/ledgerlens/actions/workflows/ci.yml"><img src="https://github.com/antoineMllt1/ledgerlens/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-3776ab?logo=python&logoColor=white" alt="Python 3.11 to 3.13">
-  <img src="https://img.shields.io/badge/tests-134-2ea44f" alt="134 tests">
+  <img src="https://img.shields.io/badge/tests-149-2ea44f" alt="149 tests">
   <img src="https://img.shields.io/badge/status-alpha-f59e0b" alt="Alpha">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
@@ -24,7 +24,7 @@ in [`CHANGELOG.md`](CHANGELOG.md).
 
 ```
 $ ledgerlens run data/samples/synthetic.csv --head 6
-692 transactions · labelled by rule: 680, by model: 12, unlabelled: 0
+692 transactions · labelled by rule: 680, by model: 3, unsure: 9, unlabelled: 0
 2026-01-01     -10.09  groceries      1.00  Carrefour Market
 2026-01-01     -27.83  restaurants    1.00  Deliveroo
 2026-01-01     -31.66  groceries      1.00  Franprix
@@ -43,8 +43,9 @@ $ ledgerlens run data/samples/synthetic.csv --head 6
 - **Normalise** the merchant: `FACTURE CARTE DU 120326 MONOPRIX BOULOGNE B CARTE 4412` → `Monoprix`.
   Deterministic regexes, fully tested, so the same shop is always the same key.
 - **Categorise** in two stages. Unambiguous keywords (salary, rent, EDF, Spotify…) are rules.
-  Everything else goes to a linear model on character n-grams of the descriptor plus amount
-  features. The model saves its held-out scorecard next to its weights.
+  Everything else goes to a linear model on character n-grams of the descriptor, trained on real card
+  purchases. When it is not confident enough the line is marked `unsure`, with its best guess kept
+  apart as a suggestion. The model saves its held-out scorecard next to its weights.
 - **Summarise** spend per category, as text or JSON.
 - **Generate** realistic labelled synthetic statements, including injected anomalies, so the
   project can be developed and tested without anyone's real bank data.
@@ -56,16 +57,18 @@ git clone https://github.com/antoineMllt1/ledgerlens.git
 cd ledgerlens
 pip install -e ".[dev]"
 
-ledgerlens synth -o data/samples/synthetic.csv --months 12   # labelled sample
-ledgerlens train data/samples/synthetic.csv                  # → models/category.joblib + scorecard
+ledgerlens train                                             # → models/category.joblib + scorecard, ~1 min
 ledgerlens run   data/samples/synthetic.csv -o categorised.csv
 ledgerlens summary categorised.csv
 pytest
 ```
 
+`ledgerlens train` downloads 1.2 MB of public card transactions. To train on your own labels instead, give
+it a CSV: `ledgerlens train labelled.csv`. `ledgerlens synth` writes a labelled sample in that format.
+
 Point `ledgerlens run` at your own bank export to see the normaliser and rules on real
-descriptors. Your data never leaves your machine: there is no network call anywhere in the
-pipeline.
+descriptors. Your data never leaves your machine: the only network call in LedgerLens is that download,
+and it sends nothing.
 
 ## How it fits together
 
@@ -76,56 +79,56 @@ bank export ──▶ ingest/      canonical Transaction (schema.py)
               normalize/     merchant key from the raw descriptor
                   │
                   ▼
-              categorize/    rules first, then the char-n-gram model
+              categorize/    rules first, then the char-n-gram model, or "unsure"
                   │           every label carries confidence + source
                   ▼
             categorised CSV / summary        (anomaly/, agent/, api/ : see ROADMAP)
 ```
 
-## The scorecard, and why you should not trust it yet
+## The scorecard, on real transactions
 
-`ledgerlens train` on the bundled 12-month synthetic sample reports **99.4 % accuracy and 0.997
-macro F1** on a stratified held-out split (173 rows). That number is close to meaningless: the
-model is tested on merchants it has already seen.
+[`evals/public_benchmark.py`](evals/public_benchmark.py) scores LedgerLens on real card transactions: the
+purchase cards of the State of Delaware (public domain), where the card network gives the category of
+each merchant. The default model learns from the descriptors before September 2025 and is tested on
+transactions drawn after. 11,381 of them have a category that maps to one of ours, and 1,245 come from a
+merchant absent from the earlier data.
 
-So the project also ships a **merchant-disjoint evaluation**
-([`evals/merchant_disjoint.py`](evals/merchant_disjoint.py)): merchants, not rows, are dealt into
-5 folds, and each fold is scored on merchants that were absent from training. An unlabelled row
-counts as wrong.
-
-| strategy | coverage | accuracy on unseen merchants | macro F1 |
+| strategy | labelled | right when labelled | same, merchants never seen |
 |---|---:|---:|---:|
-| rules only | 0.983 | 0.983 | 0.918 |
-| model only | 1.000 | **0.223** | 0.092 |
-| hybrid (production) | 1.000 | 0.987 | 0.954 |
+| best constant answer | 100 % | 0.459 | 0.494 |
+| rules only | 25 % | 0.980 | 0.897 |
+| rules + model trained on the synthetic sample | 100 % | 0.255 | 0.094 |
+| rules + model trained on real purchases, always answering | 100 % | 0.856 | 0.744 |
+| **default: the same, allowed to say "unsure"** | 78 % | **0.928** | **0.888** |
 
-The model alone, on a merchant it has never seen, is right 22 % of the time. It has learned
-merchant names, not what a category looks like. The rules' score is not a triumph either: the
-synthetic generator and the rule list share the same merchant catalogue, so the rules cannot
-miss. Full tables and confusion matrices: [`evals/results/merchant_disjoint.md`](evals/results/merchant_disjoint.md).
+Below a confidence of 0.53 the model does not answer. That threshold is not hand-picked: it is the lowest
+one that is right 90 % of the time in cross-validation on merchants held out of the earlier data. On the
+later transactions, the lines no rule labels come out at 0.904, and at 0.887 for merchants never seen, so
+slightly under the target there.
 
-### On real transactions, the default model fails
+The price is coverage: 22 % of the transactions go to review, and 0.725 of them all get the right category
+instead of 0.856 when the model always answers.
 
-[`evals/public_benchmark.py`](evals/public_benchmark.py) scores the same code on real card
-transactions: the purchase cards of the State of Delaware (public domain), where the card network
-gives the category of each merchant. 11,381 transactions have a category that maps to one of ours,
-and 1,245 of them come from a merchant absent from the earlier data.
+"Unsure" does not catch everything. 8,132 of the later transactions have no clear category of ours and
+no rule for them, and there the model still answers 49 % of the time.
 
-| strategy | all transactions | merchants never seen |
-|---|---:|---:|
-| best constant answer | 0.459 | 0.494 |
-| rules only | 0.241 | 0.056 |
-| hybrid, trained on the synthetic sample (the commands above) | 0.255 | **0.094** |
-| hybrid, trained on real past transactions | 0.856 | **0.743** |
-
-Trained on the synthetic sample, LedgerLens does worse than always giving the same answer. The same
-model trained on 23,435 real rows labels 74 % of the merchants it has never seen correctly, so the
-problem was the training data, not the character n-grams. The rules are right 98 % of the time when
-they fire, but they were written for French statements and label only a quarter of these.
-
-Read it with its limits: American descriptors, no amounts, 9 of the 15 categories, and a model that
-is trained and tested on the same buyers. It says nothing yet about a French statement. Full tables:
+Read it with its limits: American descriptors, no amounts, 9 of the 15 categories, and the same buyers in
+training and test. **It says nothing yet about a French statement**, and the first sign is not good: on the
+bundled French-style sample the model answers 3 of the 12 lines the rules leave, and files a truncated
+`TOTALENERGI` under shopping twice. Transfers, cheques, cash withdrawals and incoming money are always
+"unsure" unless a rule knows them, because the training data holds card purchases only. Full tables:
 [`evals/results/public_benchmark.md`](evals/results/public_benchmark.md).
+
+### Why the synthetic sample is not evidence
+
+Trained and tested on the bundled 12-month synthetic sample, the model reports **99.4 % accuracy and 0.997
+macro F1** (173 held-out rows), on merchants it has already seen. When whole merchants are held out
+([`evals/merchant_disjoint.py`](evals/merchant_disjoint.py)), the same model alone falls to **0.223**. The
+rules get 0.983 there only because the generator and the rule list share the same merchants. The sample
+is for development and tests. Full tables and confusion matrices:
+[`evals/results/merchant_disjoint.md`](evals/results/merchant_disjoint.md).
+
+### Names that trigger a rule
 
 One weakness of the rules can be measured without a bank export: a person's name should never trigger
 one. On the French names shipped with Faker
@@ -139,6 +142,8 @@ is real ambiguity: Paul, Picard and Leclerc are names and shops.
 - **Rules and models are both first-class.** A rule is a decision someone can read; a model is a
   decision someone can measure. The pipeline records which one labelled each line, so a reviewer
   never has to guess.
+- **"Unsure" is an answer.** A wrong category costs more than a missing one, because nobody goes looking
+  for it. `--min-confidence` moves the threshold, and 0 brings back a label on every purchase.
 - **Character n-grams, not words.** Bank strings are truncated, glued and sprinkled with dates and
   cities. `char_wb` 2–5-grams survive all of that; word tokens do not.
 - **Synthetic data with ground truth.** The generator reproduces real export conventions (card
@@ -160,12 +165,13 @@ is real ambiguity: Paul, Picard and Leclerc are names and shops.
 | [`src/ledgerlens/ingest/dedupe.py`](src/ledgerlens/ingest/dedupe.py) | Multiset merge of overlapping exports |
 | [`src/ledgerlens/normalize/merchant.py`](src/ledgerlens/normalize/merchant.py) | Merchant normalisation |
 | [`src/ledgerlens/categorize/rules.py`](src/ledgerlens/categorize/rules.py) | Whole-word keyword rules |
-| [`src/ledgerlens/categorize/model.py`](src/ledgerlens/categorize/model.py) | Char-n-gram model, training, held-out scorecard, save/load |
+| [`src/ledgerlens/categorize/model.py`](src/ledgerlens/categorize/model.py) | Char-n-gram model, training, "unsure" threshold, held-out scorecard, save/load |
+| [`src/ledgerlens/categorize/public_data.py`](src/ledgerlens/categorize/public_data.py) | Public card transactions the default model is trained on, category mapping |
 | [`src/ledgerlens/categorize/evaluate.py`](src/ledgerlens/categorize/evaluate.py) | Merchant-disjoint folds, rules vs model vs hybrid, confusion matrices |
 | [`src/ledgerlens/pipeline.py`](src/ledgerlens/pipeline.py) | ingest → normalise → categorise |
 | [`src/ledgerlens/synth/generate.py`](src/ledgerlens/synth/generate.py) | Labelled synthetic statements with anomalies |
 | [`src/ledgerlens/cli.py`](src/ledgerlens/cli.py) | `synth`, `train`, `run`, `summary` |
-| [`tests/`](tests) | 134 tests, no network, run in under 10 s |
+| [`tests/`](tests) | 149 tests, no network, run in about 10 s |
 | [`evals/`](evals) | Scripts behind every number above, results committed |
 | [`data/samples/synthetic.csv`](data/samples/synthetic.csv) | 12 months, 692 lines, 20 labelled anomalies |
 

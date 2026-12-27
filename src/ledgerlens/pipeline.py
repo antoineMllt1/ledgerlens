@@ -26,10 +26,14 @@ def normalize(txs: list[Transaction]) -> list[Transaction]:
 
 
 def categorize(
-    txs: list[Transaction], model: CategoryModel | None = None, min_confidence: float = 0.0
+    txs: list[Transaction], model: CategoryModel | None = None, min_confidence: float | None = None
 ) -> list[Transaction]:
-    """Apply rules, then the model to what is left. Low-confidence model labels are kept but
-    flagged by their confidence so the caller can route them to review."""
+    """Apply rules, then the model to what is left.
+
+    Below `min_confidence` (the model's own threshold by default) the line gets no category: its source
+    is "unsure" and the guess is kept apart as a suggestion. A wrong label costs more than a missing
+    one, because nobody goes looking for it.
+    """
     pending: list[Transaction] = []
     for tx in txs:
         if tx.merchant is None:
@@ -39,10 +43,16 @@ def categorize(
             tx.category, tx.category_confidence, tx.category_source = rule, 1.0, "rule"
         else:
             pending.append(tx)
-    if pending and model is not None:
-        for tx, (cat, conf) in zip(pending, model.predict(pending), strict=True):
-            if conf >= min_confidence:
-                tx.category, tx.category_confidence, tx.category_source = cat, conf, "model"
+    if model is None or not pending:
+        return txs
+    threshold = model.threshold if min_confidence is None else min_confidence
+    for tx, (cat, conf) in zip(pending, model.predict(pending), strict=True):
+        if not model.in_scope(tx):  # no suggestion either: the guess would be noise
+            tx.category_source = "unsure"
+        elif conf >= threshold:
+            tx.category, tx.category_confidence, tx.category_source = cat, conf, "model"
+        else:
+            tx.category_suggestion, tx.category_confidence, tx.category_source = cat, conf, "unsure"
     return txs
 
 

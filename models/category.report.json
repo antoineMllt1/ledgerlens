@@ -1,93 +1,67 @@
 {
-  "model_version": "0.1.0",
-  "n_train": 519,
-  "n_test": 173,
-  "accuracy": 0.9942,
-  "macro_f1": 0.9965,
+  "model_version": "0.2.0",
+  "n_train": 23435,
+  "n_test": 21569,
+  "accuracy": 0.8056,
+  "macro_f1": 0.6326,
   "per_class": {
-    "fees": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 1.0
-    },
     "fuel": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 6.0
+      "precision": 0.6352,
+      "recall": 0.7087,
+      "f1-score": 0.6699,
+      "support": 484.0
     },
     "groceries": {
-      "precision": 1.0,
-      "recall": 0.9821,
-      "f1-score": 0.991,
-      "support": 56.0
+      "precision": 0.3331,
+      "recall": 0.5141,
+      "f1-score": 0.4042,
+      "support": 854.0
     },
     "health": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 3.0
-    },
-    "housing": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 3.0
-    },
-    "income": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 3.0
-    },
-    "other": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 2.0
+      "precision": 0.5509,
+      "recall": 0.6083,
+      "f1-score": 0.5782,
+      "support": 480.0
     },
     "restaurants": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 28.0
+      "precision": 0.9269,
+      "recall": 0.8314,
+      "f1-score": 0.8765,
+      "support": 12046.0
     },
     "shopping": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 16.0
-    },
-    "subscriptions": {
-      "precision": 0.9231,
-      "recall": 1.0,
-      "f1-score": 0.96,
-      "support": 12.0
+      "precision": 0.7618,
+      "recall": 0.8135,
+      "f1-score": 0.7868,
+      "support": 4655.0
     },
     "telecom": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 6.0
-    },
-    "transfers": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 3.0
+      "precision": 0.4184,
+      "recall": 0.4059,
+      "f1-score": 0.4121,
+      "support": 101.0
     },
     "transport": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 28.0
+      "precision": 0.6303,
+      "recall": 0.7268,
+      "f1-score": 0.6751,
+      "support": 549.0
+    },
+    "travel": {
+      "precision": 0.7829,
+      "recall": 0.8714,
+      "f1-score": 0.8248,
+      "support": 2318.0
     },
     "utilities": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 6.0
+      "precision": 0.4362,
+      "recall": 0.5,
+      "f1-score": 0.4659,
+      "support": 82.0
     }
-  }
+  },
+  "evaluated_on": "5-fold cross-validation on held-out merchants, lines no rule labels",
+  "threshold": 0.5298,
+  "coverage": 0.7478,
+  "precision_when_answered": 0.9
 }

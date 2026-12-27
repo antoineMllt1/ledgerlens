@@ -19,7 +19,8 @@ the order can change when a measurement says it should. Checked items are done.
 - [x] Rules match whole words, false positives measured on French names
 - [ ] Rules on person-to-person transfers: Paul, Picard and Leclerc are names and shops
 - [x] Public real-data benchmark: adapt an open transaction dataset and publish scores
-- [ ] Default model trained on real data, and an "unsure" answer instead of a confident wrong one
+- [x] Default model trained on real data, and an "unsure" answer instead of a confident wrong one
+- [ ] Lines with no category of ours: the default model still answers half of them
 - [ ] Real French descriptors: none in the benchmark yet
 - [ ] Parquet/DuckDB storage with incremental loads
 

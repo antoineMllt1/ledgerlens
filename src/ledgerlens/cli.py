@@ -1,7 +1,8 @@
 """Command line interface.
 
 ledgerlens synth  -o data/samples/synthetic.csv --months 6 --seed 42
-ledgerlens train  data/samples/synthetic.csv -o models/category.joblib
+ledgerlens train                               # default model, public card data (1.2 MB download)
+ledgerlens train  labelled.csv                 # or your own labels
 ledgerlens run    statement.csv [more.ofx ...] [--model models/category.joblib] [-o categorised.csv]
 ledgerlens summary categorised.csv
 """
@@ -16,7 +17,8 @@ from collections import Counter, defaultdict
 from decimal import Decimal
 from pathlib import Path
 
-from ledgerlens.categorize.model import CategoryModel, train_and_evaluate
+from ledgerlens.categorize.model import CategoryModel, train_and_evaluate, train_on_public_data
+from ledgerlens.categorize.public_data import DEFAULT_DATA_DIR, PAST, fetch
 from ledgerlens.ingest.csv import read_csv
 from ledgerlens.ingest.qif import DATE_ORDERS
 from ledgerlens.ingest.reader import FORMATS
@@ -35,6 +37,7 @@ OUT_COLUMNS = [
     "category",
     "category_confidence",
     "category_source",
+    "category_suggestion",
 ]
 
 
@@ -57,6 +60,7 @@ def _write_transactions(txs: list[Transaction], path: str | Path) -> None:
                     if tx.category_confidence is not None
                     else "",
                     "category_source": tx.category_source or "",
+                    "category_suggestion": tx.category_suggestion.value if tx.category_suggestion else "",
                 }
             )
 
@@ -74,20 +78,33 @@ def cmd_synth(a: argparse.Namespace) -> None:
 
 
 def cmd_train(a: argparse.Namespace) -> None:
-    src = Path(a.labelled_csv)
-    txs = normalize(read_csv(src, fmt="generic"))
-    labels = _labels_from_csv(src)
-    if len(labels) != len(txs):
-        sys.exit("labelled CSV must have one true_category per row")
-    model, report = train_and_evaluate(txs, labels, seed=a.seed)
+    if a.labelled_csv is None:
+        try:
+            past = fetch(PAST, Path(a.data_dir))
+        except (OSError, ValueError) as exc:  # offline, or a file that does not match its checksum
+            sys.exit(f"ledgerlens: public training data unavailable: {exc}")
+        print("Training on public card transactions, about a minute.", file=sys.stderr)
+        model, report = train_on_public_data(past)
+    else:
+        src = Path(a.labelled_csv)
+        txs = normalize(read_csv(src, fmt="generic"))
+        labels = _labels_from_csv(src)
+        if len(labels) != len(txs):
+            sys.exit("labelled CSV must have one true_category per row")
+        model, report = train_and_evaluate(txs, labels, seed=a.seed)
     out = model.save(a.out)
     report_path = out.with_suffix(".report.json")
-    report_path.write_text(report.to_json(), encoding="utf-8")
+    report_path.write_text(report.to_json() + "\n", encoding="utf-8")
     print(f"Model saved to {out} (report: {report_path})")
     print(
         f"Held-out accuracy {report.accuracy:.3f} · macro F1 {report.macro_f1:.3f}"
         f" · {report.n_test} test rows"
     )
+    if report.precision_when_answered is not None:
+        print(
+            f"Unsure below {report.threshold:.2f}: answers {report.coverage:.1%} of these rows, "
+            f"right {report.precision_when_answered:.1%} of the time"
+        )
     worst = sorted(report.per_class.items(), key=lambda kv: kv[1]["f1-score"])[:3]
     print("Weakest classes: " + ", ".join(f"{k} (F1 {v['f1-score']:.2f})" for k, v in worst))
 
@@ -110,7 +127,7 @@ def cmd_run(a: argparse.Namespace) -> None:
     sources = Counter(tx.category_source or "none" for tx in txs)
     print(
         f"{len(txs)} transactions · labelled by rule: {sources['rule']}, by model: {sources['model']}, "
-        f"unlabelled: {sources['none']}"
+        f"unsure: {sources['unsure']}, unlabelled: {sources['none']}"
     )
     if a.out:
         _write_transactions(txs, a.out)
@@ -118,7 +135,8 @@ def cmd_run(a: argparse.Namespace) -> None:
     else:
         for tx in txs[: a.head]:
             conf = f"{tx.category_confidence:.2f}" if tx.category_confidence is not None else "   -"
-            print(f"{tx.booked_at}  {tx.amount:>9}  {str(tx.category or '-'):<14} {conf}  {tx.merchant}")
+            label = f"{tx.category_suggestion}?" if tx.category_suggestion else str(tx.category or "-")
+            print(f"{tx.booked_at}  {tx.amount:>9}  {label:<14} {conf}  {tx.merchant}")
 
 
 def cmd_summary(a: argparse.Namespace) -> None:
@@ -150,8 +168,9 @@ def main(argv: list[str] | None = None) -> None:
     sp.add_argument("--seed", type=int, default=42)
     sp.set_defaults(f=cmd_synth)
 
-    tp = s.add_parser("train", help="train the category model on a labelled CSV")
-    tp.add_argument("labelled_csv")
+    tp = s.add_parser("train", help="train the category model")
+    tp.add_argument("labelled_csv", nargs="?", help="your own labels (default: public card transactions)")
+    tp.add_argument("--data-dir", default=str(DEFAULT_DATA_DIR), help="where the public data is kept")
     tp.add_argument("-o", "--out", default=str(DEFAULT_MODEL_PATH))
     tp.add_argument("--seed", type=int, default=0)
     tp.set_defaults(f=cmd_train)
@@ -164,7 +183,12 @@ def main(argv: list[str] | None = None) -> None:
         "--no-dedupe", action="store_true", help="concatenate several exports without merging overlap"
     )
     rp.add_argument("--model", default=str(DEFAULT_MODEL_PATH))
-    rp.add_argument("--min-confidence", type=float, default=0.0)
+    rp.add_argument(
+        "--min-confidence",
+        type=float,
+        default=None,
+        help="below this the model says unsure (default: the threshold saved with it, 0 to always answer)",
+    )
     rp.add_argument("--head", type=int, default=20)
     rp.add_argument("-o", "--out", default=None)
     rp.set_defaults(f=cmd_run)
