@@ -11,3 +11,18 @@ first name × surname pairs where at least one of the two matches.
 | word | 1 | 3 | 1.2% |
 
 Still matched: Paul, Leclerc, Paul, Picard.
+
+## In a card line and in a transfer
+
+Share of full names that trigger a rule in `CB <name>` and in `VIR SEPA <name>`.
+
+| names | first names | surnames | card line | transfer | still matched in a transfer |
+|---|---:|---:|---:|---:|---|
+| fr_FR | 215 | 400 | 1.21% | 0.00% | none |
+| de_DE | 2002 | 404 | 0.15% | 0.00% | none |
+| en_GB | 364 | 500 | 0.47% | 0.00% | none |
+| en_US | 690 | 1000 | 0.34% | 0.00% | none |
+| es_ES | 934 | 1085 | 0.00% | 0.00% | none |
+| it_IT | 458 | 1164 | 0.09% | 0.09% | Pizzamano |
+| nl_NL | 499 | 1073 | 0.20% | 0.00% | none |
+| pt_PT | 201 | 96 | 0.00% | 0.00% | none |

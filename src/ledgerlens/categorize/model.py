@@ -32,15 +32,15 @@ from sklearn.metrics import accuracy_score, classification_report, f1_score
 from sklearn.model_selection import GroupKFold, train_test_split
 
 from ledgerlens.categorize.public_data import Row, one_per_merchant, to_transactions
-from ledgerlens.categorize.rules import categorize_by_rule
+from ledgerlens.categorize.rules import categorize_by_rule, is_transfer
 from ledgerlens.normalize.merchant import normalize_merchant, strip_accents
 from ledgerlens.schema import Category, Transaction
 
 MODEL_VERSION = "0.2.0"
 TARGET_PRECISION = 0.90
 
-# Transfers, cheques and cash withdrawals: a model that has only seen card purchases knows nothing of them.
-_NOT_A_PURCHASE = re.compile(r"^\W*(?:VIR|VIREMENT|VRT|CHQ|CHEQUE|RETRAIT|DAB|GAB|ATM)\b")
+# With transfers, what a model that has only seen card purchases knows nothing of.
+_CHEQUE_OR_CASH = re.compile(r"^\W*(?:CHQ|CHEQUE|RETRAIT|DAB|GAB|ATM)\b")
 
 
 @dataclass
@@ -105,7 +105,9 @@ class CategoryModel:
         """False for a line unlike anything in training, where even a high confidence means nothing."""
         if not self.purchases_only:
             return True
-        return tx.is_debit and not _NOT_A_PURCHASE.match(strip_accents(tx.raw_description).upper())
+        transfer = is_transfer(tx.raw_description) if tx.is_transfer is None else tx.is_transfer
+        cheque_or_cash = _CHEQUE_OR_CASH.match(strip_accents(tx.raw_description).upper())
+        return tx.is_debit and not transfer and not cheque_or_cash
 
     def fit(self, txs: list[Transaction], labels: list[Category]) -> CategoryModel:
         x = self._features(txs, fit=True)

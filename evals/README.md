@@ -81,6 +81,10 @@ so every match is an error. Latest result, from
 | keywords as substrings | 4 | 18 | 6.3% |
 | whole words | 1 | 3 | 1.2% |
 
+The script then puts each name in a card line (`CB <name>`) and in a transfer (`VIR SEPA <name>`), where shop
+keywords are ignored: 1.21 % and 0 for the French names. The transfer rule was written knowing those names, so
+seven other Faker locales serve as the check. One name of theirs still matches in a transfer: Pizzamano.
+
 Names count once each, not by how common they are, so this is not the error rate on a real statement.
 
 ## `ofx_crosscheck.py`

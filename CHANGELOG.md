@@ -2,6 +2,24 @@
 
 All notable changes to LedgerLens. One entry per daily increment.
 
+## 2026-12-28 · Day 8
+
+- On a bank transfer, shop names no longer trigger a rule: `VIR SEPA PAUL DURAND` was a restaurant with
+  confidence 1.0, and a transfer from Carrefour was groceries even when Carrefour is the employer. Purposes
+  (`LOYER`, `SALAIRE`, `RESTAURANT`) and billers (`EDF`, `FONCIA`) still match.
+- N26 and Revolut say in a column that a line is a transfer, and N26 says it nowhere else. It is now read
+  into `Transaction.is_transfer`; for the other formats the descriptor decides. The default model also
+  declines the lines flagged this way, where it used to guess a shop from a person's name.
+- `evals/rule_false_positives.py` now puts the names in a card line and in a transfer. French full names
+  that trigger a rule: 1.21 % in a card line, **0** in a transfer. On seven other languages or countries,
+  not looked at before the change, one surname is left in a transfer (Pizzamano).
+- A rent paid by standing order (`VIR PERMANENT LOYER`) is housing, no longer transfers.
+- The public benchmark and the synthetic evaluation give exactly the same figures as before: neither
+  holds a transfer to a person, so neither measures this change.
+- Limits: a refund by transfer from a shop is now unlabelled. Card lines are unchanged, so
+  `CB PAUL DURAND PLOMBERIE` is still a restaurant. `VIR SEPA JACQUES MEDECIN` is still health. The OFX type
+  is not used. 211 tests.
+
 ## 2026-12-27 · Day 7
 
 - `ledgerlens train` without a file now builds the default model from real card purchases (23,435 public

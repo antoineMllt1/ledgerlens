@@ -47,6 +47,10 @@ class Transaction(BaseModel):
     raw_description: str = Field(description="The descriptor exactly as exported by the bank.")
     counterparty: str | None = Field(default=None, description="Bank-provided counterparty, if any.")
     balance_after: Decimal | None = None
+    is_transfer: bool | None = Field(
+        default=None,
+        description="What the bank's own type column says. None: read the descriptor.",
+    )
 
     # Derived by LedgerLens
     merchant: str | None = Field(default=None, description="Normalised merchant name.")

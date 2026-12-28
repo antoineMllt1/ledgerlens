@@ -74,6 +74,7 @@ def read_revolut(rows: Iterable[dict[str, str]]) -> Iterator[Transaction]:
             currency=(row.get("Currency") or "EUR").strip(),
             raw_description=raw,
             balance_after=parse_amount(balance) if balance else None,
+            is_transfer=kind.upper() == "TRANSFER" if kind else None,
         )
 
 

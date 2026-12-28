@@ -123,7 +123,7 @@ def merchant_folds(merchants: list[str], n_folds: int = 5, seed: int = 0) -> lis
 
 
 def _predict(strategy: str, model: CategoryModel, txs: list[Transaction]) -> list[str]:
-    rules = [categorize_by_rule(t.raw_description, t.merchant) for t in txs]
+    rules = [categorize_by_rule(t.raw_description, t.merchant, t.is_transfer) for t in txs]
     if strategy == "rules":
         return [c.value if c else UNLABELLED for c in rules]
     model_pred = [c.value for c, _ in model.predict(txs)]

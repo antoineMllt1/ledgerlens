@@ -18,7 +18,12 @@ files an espresso under fuel. The spelling of a keyword says how it matches:
 - `FREE MOBILE`: a space matches a space, a hyphen or nothing, since PayPal and Stripe glue the
   words of a merchant together (`PAYPAL *FREEMOBILE`).
 
-`evals/rule_false_positives.py` measures what this buys on French names, and
+On a bank transfer the counterparty is whoever owns the account, so a shop name is more likely a person
+(Paul Durand) or an employer (a salary paid by Carrefour) than a purchase. There, the keywords of
+`SHOP_CATEGORIES` are ignored, except the `ACTIVITIES` that say what was paid for. Purposes (`LOYER`,
+`SALAIRE`) and companies that do get paid by transfer (`EDF`, `FONCIA`) match everywhere.
+
+`evals/rule_false_positives.py` measures what this buys on people's names, and
 `evals/public_benchmark.py` how often the rules agree with the card network on real transactions.
 """
 
@@ -122,11 +127,36 @@ RULES: list[tuple[Category, tuple[str, ...]]] = [
     ),
 ]
 
-# Checked first: "UBER" must not swallow "UBER EATS", nor "RENT" the car rental chains.
+# Checked first: "UBER" must not swallow "UBER EATS", nor "RENT" the car rental chains, nor
+# "VIR PERMANENT" the rent, which is what standing orders are mostly for.
 _PRIORITY_OVERRIDES: list[tuple[Category, tuple[str, ...]]] = [
     (Category.RESTAURANTS, ("UBER EATS*",)),
     (Category.TRAVEL, ("RENT A CAR*",)),
+    (Category.HOUSING, ("LOYER*",)),
 ]
+
+# Paid at a till, on a website or by direct debit, not by sending money to an account.
+SHOP_CATEGORIES = frozenset(
+    {
+        Category.SUBSCRIPTIONS,
+        Category.FUEL,
+        Category.TRANSPORT,
+        Category.GROCERIES,
+        Category.RESTAURANTS,
+        Category.TRAVEL,
+        Category.SHOPPING,
+    }
+)
+ACTIVITIES = frozenset({"PIZZA*", "SUSHI*", "RESTAURANT*", "HOTEL*", "RENT A CAR*"})
+
+_TRANSFER = re.compile(
+    r"^[\W\d]*(?:VIR|VIRT|VRT|VIREMENTS?|TRANSFER (?:TO|FROM)|SENT MONEY TO|RECEIVED MONEY FROM)\b"
+)
+
+
+def is_transfer(raw_description: str) -> bool:
+    """Whether the descriptor opens like a bank transfer. Direct debits (`PRLV`) are not transfers."""
+    return _TRANSFER.match(strip_accents(raw_description).upper()) is not None
 
 
 def _pattern(keywords: Iterable[str]) -> re.Pattern[str]:
@@ -141,13 +171,30 @@ def _pattern(keywords: Iterable[str]) -> re.Pattern[str]:
     return re.compile(rf"(?<![A-Z])(?:{'|'.join(parts)})")
 
 
-_COMPILED = [(category, _pattern(keywords)) for category, keywords in _PRIORITY_OVERRIDES + RULES]
+def _on_transfers(category: Category, keywords: Iterable[str]) -> list[str]:
+    return [k for k in keywords if category not in SHOP_CATEGORIES or k in ACTIVITIES]
 
 
-def categorize_by_rule(raw_description: str, merchant: str | None = None) -> Category | None:
-    """Return the category if a rule matches, otherwise None (the model takes over)."""
+_ORDERED = _PRIORITY_OVERRIDES + RULES
+_COMPILED = [(category, _pattern(keywords)) for category, keywords in _ORDERED]
+_COMPILED_TRANSFER = [
+    (category, _pattern(kept))
+    for category, keywords in _ORDERED
+    if (kept := _on_transfers(category, keywords))
+]
+
+
+def categorize_by_rule(
+    raw_description: str, merchant: str | None = None, transfer: bool | None = None
+) -> Category | None:
+    """Return the category if a rule matches, otherwise None (the model takes over).
+
+    `transfer` is what the bank says of the line; without it, the descriptor decides.
+    """
+    if transfer is None:
+        transfer = is_transfer(raw_description)
     haystack = strip_accents(f"{raw_description} | {merchant or ''}").upper()
-    for category, pattern in _COMPILED:
+    for category, pattern in _COMPILED_TRANSFER if transfer else _COMPILED:
         if pattern.search(haystack):
             return category
     return None

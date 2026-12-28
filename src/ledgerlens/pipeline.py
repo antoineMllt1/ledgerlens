@@ -38,7 +38,7 @@ def categorize(
     for tx in txs:
         if tx.merchant is None:
             tx.merchant = normalize_merchant(tx.raw_description)
-        rule = categorize_by_rule(tx.raw_description, tx.merchant)
+        rule = categorize_by_rule(tx.raw_description, tx.merchant, tx.is_transfer)
         if rule is not None:
             tx.category, tx.category_confidence, tx.category_source = rule, 1.0, "rule"
         else:

@@ -43,5 +43,123 @@
         "Picard"
       ]
     }
+  },
+  "lines": {
+    "fr_FR": {
+      "first_names": 215,
+      "last_names": 400,
+      "card": {
+        "full_name_rate": 0.0121,
+        "names": [
+          "Leclerc",
+          "Paul",
+          "Picard"
+        ]
+      },
+      "transfer": {
+        "full_name_rate": 0.0,
+        "names": []
+      }
+    },
+    "de_DE": {
+      "first_names": 2002,
+      "last_names": 404,
+      "card": {
+        "full_name_rate": 0.0015,
+        "names": [
+          "Paul",
+          "Paul-Gerhard",
+          "Paul-Heinz"
+        ]
+      },
+      "transfer": {
+        "full_name_rate": 0.0,
+        "names": []
+      }
+    },
+    "en_GB": {
+      "first_names": 364,
+      "last_names": 500,
+      "card": {
+        "full_name_rate": 0.0047,
+        "names": [
+          "McDonald",
+          "Paul"
+        ]
+      },
+      "transfer": {
+        "full_name_rate": 0.0,
+        "names": []
+      }
+    },
+    "en_US": {
+      "first_names": 690,
+      "last_names": 1000,
+      "card": {
+        "full_name_rate": 0.0034,
+        "names": [
+          "Mcdonald",
+          "Paul"
+        ]
+      },
+      "transfer": {
+        "full_name_rate": 0.0,
+        "names": []
+      }
+    },
+    "es_ES": {
+      "first_names": 934,
+      "last_names": 1085,
+      "card": {
+        "full_name_rate": 0.0,
+        "names": []
+      },
+      "transfer": {
+        "full_name_rate": 0.0,
+        "names": []
+      }
+    },
+    "it_IT": {
+      "first_names": 458,
+      "last_names": 1164,
+      "card": {
+        "full_name_rate": 0.0009,
+        "names": [
+          "Pizzamano"
+        ]
+      },
+      "transfer": {
+        "full_name_rate": 0.0009,
+        "names": [
+          "Pizzamano"
+        ]
+      }
+    },
+    "nl_NL": {
+      "first_names": 499,
+      "last_names": 1073,
+      "card": {
+        "full_name_rate": 0.002,
+        "names": [
+          "Zara"
+        ]
+      },
+      "transfer": {
+        "full_name_rate": 0.0,
+        "names": []
+      }
+    },
+    "pt_PT": {
+      "first_names": 201,
+      "last_names": 96,
+      "card": {
+        "full_name_rate": 0.0,
+        "names": []
+      },
+      "transfer": {
+        "full_name_rate": 0.0,
+        "names": []
+      }
+    }
   }
 }

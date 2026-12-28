@@ -31,6 +31,7 @@ class N26Layout(NamedTuple):
     amount: str
     foreign_amount: str
     foreign_currency: str
+    kind: str
 
 
 # Source: the header tables of the beancount-n26 importer, v1.6.0 (current English layout first,
@@ -43,6 +44,7 @@ N26_LAYOUTS = (
         "Amount (EUR)",
         "Original Amount",
         "Original Currency",
+        "Type",
     ),
     N26Layout(
         "Date",
@@ -51,6 +53,7 @@ N26_LAYOUTS = (
         "Amount (EUR)",
         "Amount (Foreign Currency)",
         "Type Foreign Currency",
+        "Transaction type",
     ),
     N26Layout(
         "Datum",
@@ -59,6 +62,7 @@ N26_LAYOUTS = (
         "Betrag (EUR)",
         "Betrag (Fremdwährung)",
         "Fremdwährung",
+        "Transaktionstyp",
     ),
     N26Layout(
         "Date",
@@ -67,8 +71,24 @@ N26_LAYOUTS = (
         "Montant (EUR)",
         "Montant (Devise étrangère)",
         "Sélectionnez la devise étrangère",
+        "Type de transaction",
     ),
 )
+
+# Values seen in the statements beancount-n26 and 3v1n0/ofxstatement-n26 are tested on. The column is in
+# English even under French and German headers there; ofxstatement-n26 also lists the Italian ones. A
+# value found in neither set leaves the question to the descriptor.
+_N26_TRANSFERS = ("CREDIT TRANSFER", "DEBIT TRANSFER", "OUTGOING TRANSFER", "INCOME", "MONEYBEAM")
+_N26_TRANSFERS += ("ENTRATA", "TRASFERIMENTO IN USCITA")
+_N26_OTHERS = ("PRESENTMENT", "MASTERCARD PAYMENT", "DIRECT DEBIT", "PAGAMENTO MASTERCARD")
+
+
+def _n26_is_transfer(kind: str) -> bool | None:
+    # By prefix: "Outgoing Transfer in a foreign currency" exists.
+    kind = kind.strip().upper()
+    if kind.startswith(_N26_TRANSFERS):
+        return True
+    return False if kind.startswith(_N26_OTHERS) else None
 
 
 def read_n26(rows: Iterable[dict[str, str]]) -> Iterator[Transaction]:
@@ -91,6 +111,7 @@ def read_n26(rows: Iterable[dict[str, str]]) -> Iterator[Transaction]:
             currency=currency.strip(),
             raw_description=raw,
             counterparty=row[layout.payee].strip() or None,
+            is_transfer=_n26_is_transfer(row[layout.kind]),
         )
 
 
