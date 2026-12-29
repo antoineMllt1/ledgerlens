@@ -19,7 +19,7 @@ RAIL_PREFIXES = re.compile(
     r"^(?:"
     r"CB|CARTE(?:\s+X?\d{4})?|PAIEMENT\s+CB(?:\s+\d{4})?|PAIEMENT\s+PAR\s+CARTE(?:\s+X?\d{4})?|FACTURE\s+CARTE\s+DU\s+\d{6}|"
     r"PRLV\s+SEPA|PRELEVEMENT(?:\s+SEPA)?|VIR(?:EMENT)?(?:\s+SEPA|\s+PERMANENT|\s+INST)?|"
-    r"CARD\s+PAYMENT|TRANSFER|TOPUP|EXCHANGE|ATM"
+    r"CARD[\s_]+PAYMENT|TRANSFER(?:\s+(?:PAYMENT\s+)?(?:TO|FROM))?|TOPUP|EXCHANGE|ATM"
     r")\b\s*",
     re.IGNORECASE,
 )

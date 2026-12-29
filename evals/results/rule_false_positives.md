@@ -14,7 +14,8 @@ Still matched: Paul, Leclerc, Paul, Picard.
 
 ## In a card line and in a transfer
 
-Share of full names that trigger a rule in `CB <name>` and in `VIR SEPA <name>`.
+Share of full names that trigger a rule in `CB <name>`, and in at least one of the wordings of a
+transfer listed below.
 
 | names | first names | surnames | card line | transfer | still matched in a transfer |
 |---|---:|---:|---:|---:|---|
@@ -26,3 +27,16 @@ Share of full names that trigger a rule in `CB <name>` and in `VIR SEPA <name>`.
 | it_IT | 458 | 1164 | 0.09% | 0.09% | Pizzamano |
 | nl_NL | 499 | 1073 | 0.20% | 0.00% | none |
 | pt_PT | 201 | 96 | 0.00% | 0.00% | none |
+
+## One answer whatever the wording
+
+Share of French full names that trigger a rule in each wording of a transfer.
+
+| wording | full names |
+|---|---:|
+| `VIR SEPA <name>` | 0.00% |
+| `VIR INST <name>` | 0.00% |
+| `VIR PERMANENT <name>` | 0.00% |
+| `Sent money to <name>` | 0.00% |
+| `TRANSFER To <name>` | 0.00% |
+| `TRANSFER Payment from <name>` | 0.00% |

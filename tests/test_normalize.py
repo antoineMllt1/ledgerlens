@@ -18,6 +18,7 @@ from ledgerlens.normalize.merchant import normalize_merchant
         ("VIR PERMANENT LIVRET A EPARGNE", "Livret A Epargne"),
         ("UBER EATS PARIS FR", "Uber Eats"),
         ("CARD PAYMENT Tesco Stores London GB", "Tesco Stores"),
+        ("CARD_PAYMENT Tesco Stores", "Tesco Stores"),  # Revolut's type column, older exports
         ("DÉCATHLON*88123456", "Decathlon"),
         ("   ", "Unknown"),
     ],

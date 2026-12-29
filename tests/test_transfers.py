@@ -130,3 +130,79 @@ def test_a_purchase_model_stays_out_of_transfers_the_bank_flags(flag: bool | Non
         is_transfer=flag,
     )
     assert CategoryModel(purchases_only=True).in_scope(tx) is in_scope
+
+
+# The same payment to the same person, as French banks, Wise and Revolut write it.
+TO_A_PERSON = [
+    "VIR SEPA PAUL DURAND",
+    "VIR INST PAUL DURAND",
+    "VIR PERMANENT PAUL DURAND",
+    "VIREMENT PERMANENT PAUL DURAND",
+    "Sent money to Paul Durand",
+    "TRANSFER To Paul Durand",
+    "Transfer to PAUL DURAND",
+    "TRANSFER From Paul Durand",
+    "TRANSFER Payment from Paul Durand",
+]
+
+
+@pytest.mark.parametrize("raw", TO_A_PERSON)
+def test_money_to_a_person_gets_one_answer_and_one_name(raw: str) -> None:
+    merchant = normalize_merchant(raw)
+    assert merchant == "Paul Durand"
+    assert is_transfer(raw)
+    assert categorize_by_rule(raw, merchant) is None
+
+
+@pytest.mark.parametrize("raw", TO_A_PERSON)
+def test_the_default_model_is_unsure_about_a_person(raw: str) -> None:
+    tx = Transaction(id="x", booked_at=date(2026, 12, 1), amount=Decimal("-50"), raw_description=raw)
+
+    class Eager(CategoryModel):
+        def predict(self, txs: list[Transaction]) -> list[tuple[Category, float]]:
+            return [(Category.SHOPPING, 0.99) for _ in txs]
+
+    categorize([tx], Eager(purchases_only=True))
+    assert (tx.category, tx.category_source, tx.category_suggestion) == (None, "unsure", None)
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "TRANSFER To EUR Savings",
+        "TRANSFER To pocket EUR Electricity from EUR",
+        "Exchanged to USD",
+        "VIR SEPA PAUL DURAND LIVRET A",
+        "VIR SEPA CAISSE D'EPARGNE LIVRET A",
+        "VIR VIREMENT INTERNE",
+    ],
+)
+def test_money_that_stays_yours_is_a_transfer(raw: str) -> None:
+    assert categorize_by_rule(raw, normalize_merchant(raw)) is Category.TRANSFERS
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "PRLV SEPA CAISSE D EPARGNE ECHEANCE PRET",
+        "RETRAIT DAB CAISSE D'EPARGNE LYON",
+        "RETRAIT DAB CAISSE D\u2019ÉPARGNE",
+        "FRAIS CAISSE DEPARGNE",
+        "VIR SEPA PAUL DURAND CAISSE EPARGNE",
+    ],
+)
+def test_the_name_of_a_bank_is_not_savings(raw: str) -> None:
+    assert categorize_by_rule(raw, normalize_merchant(raw)) is None
+
+
+def test_revolut_moves_end_to_end(tmp_path: Path) -> None:
+    p = tmp_path / "revolut.csv"
+    p.write_text(
+        "Type,Product,Started Date,Completed Date,Description,Amount,Fee,Currency,State,Balance\n"
+        "Transfer,Current,2026-02-04,2026-02-04,To Paul Durand,-20,0,EUR,COMPLETED,\n"
+        "Transfer,Current,2026-02-04,2026-02-04,To pocket EUR Electricity from EUR,-35,0,EUR,COMPLETED,\n"
+        "Exchange,Current,2026-02-04,2026-02-04,Exchanged to USD,-10,0,EUR,COMPLETED,\n",
+        encoding="utf-8",
+    )
+    txs = categorize(read_csv(p))
+    assert [t.category for t in txs] == [None, Category.TRANSFERS, Category.TRANSFERS]

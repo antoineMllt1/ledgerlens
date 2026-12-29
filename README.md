@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/antoineMllt1/ledgerlens/actions/workflows/ci.yml"><img src="https://github.com/antoineMllt1/ledgerlens/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-3776ab?logo=python&logoColor=white" alt="Python 3.11 to 3.13">
-  <img src="https://img.shields.io/badge/tests-211-2ea44f" alt="211 tests">
+  <img src="https://img.shields.io/badge/tests-242-2ea44f" alt="242 tests">
   <img src="https://img.shields.io/badge/status-alpha-f59e0b" alt="Alpha">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
@@ -142,6 +142,11 @@ The kind of line settles most of it. On a bank transfer, shop names are ignored 
 same check on the names of seven other Faker locales leaves one, Pizzamano. In a card line the ambiguity
 remains, and `CB PAUL` is still the bakery.
 
+The answer does not depend on the bank's wording: `VIR SEPA`, `VIR INST`, `VIR PERMANENT`, Wise's `Sent money
+to` and Revolut's `To` are all checked. Money sent to a person gets no category, because the line does not
+say whether it is a rent, a gift or a plumber. `transfers` is kept for money that stays yours: savings, a
+Revolut pocket, a currency exchange.
+
 ## Design choices
 
 - **Rules and models are both first-class.** A rule is a decision someone can read; a model is a
@@ -176,7 +181,7 @@ remains, and `CB PAUL` is still the bakery.
 | [`src/ledgerlens/pipeline.py`](src/ledgerlens/pipeline.py) | ingest → normalise → categorise |
 | [`src/ledgerlens/synth/generate.py`](src/ledgerlens/synth/generate.py) | Labelled synthetic statements with anomalies |
 | [`src/ledgerlens/cli.py`](src/ledgerlens/cli.py) | `synth`, `train`, `run`, `summary` |
-| [`tests/`](tests) | 211 tests, no network, run in about 10 s |
+| [`tests/`](tests) | 242 tests, no network, run in about 10 s |
 | [`evals/`](evals) | Scripts behind every number above, results committed |
 | [`data/samples/synthetic.csv`](data/samples/synthetic.csv) | 12 months, 692 lines, 20 labelled anomalies |
 

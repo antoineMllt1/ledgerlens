@@ -161,5 +161,31 @@
         "names": []
       }
     }
+  },
+  "transfer_wordings": {
+    "VIR SEPA {}": {
+      "full_name_rate": 0.0,
+      "names": []
+    },
+    "VIR INST {}": {
+      "full_name_rate": 0.0,
+      "names": []
+    },
+    "VIR PERMANENT {}": {
+      "full_name_rate": 0.0,
+      "names": []
+    },
+    "Sent money to {}": {
+      "full_name_rate": 0.0,
+      "names": []
+    },
+    "TRANSFER To {}": {
+      "full_name_rate": 0.0,
+      "names": []
+    },
+    "TRANSFER Payment from {}": {
+      "full_name_rate": 0.0,
+      "names": []
+    }
   }
 }

@@ -2,6 +2,26 @@
 
 All notable changes to LedgerLens. One entry per daily increment.
 
+## 2026-12-29 · Day 9
+
+- Money sent to a person gets the same answer whichever bank writes it: no category from the rules, "unsure"
+  from the default model. `VIR PERMANENT PAUL DURAND` and Revolut's `To Paul Durand` were `transfers` with
+  confidence 1.0, `VIR SEPA PAUL DURAND` was not. `transfers` now only means money that stays yours: savings,
+  a Revolut pocket, a currency exchange.
+- `evals/rule_false_positives.py` checks six wordings of a transfer instead of one. French full names that
+  trigger a rule: 100 % before in `VIR PERMANENT` and `TRANSFER To`, 1.21 % in `TRANSFER Payment from`, **0**
+  now in all six.
+- Two wrong answers found on the way. Revolut's `Exchanged to USD` went to the model, which called it
+  shopping with a confidence of 0.77. And the bank Caisse d'Epargne counted as savings, so a loan instalment
+  or a cash withdrawal there was a transfer.
+- Revolut merchants lose their prefix: `To Paul Durand` and `Payment from Paul Durand` are now both
+  `Paul Durand`, and `CARD_PAYMENT Tesco Stores` is `Tesco Stores`.
+- The public benchmark and the synthetic evaluation give exactly the same figures as before: neither holds
+  these lines.
+- Limits: a transfer to your own account at another bank is unlabelled unless the line says so, since
+  LedgerLens does not know your name. A standing order with no purpose is no longer labelled either. The
+  Revolut wordings come from other open-source projects, not from an export of ours. 242 tests.
+
 ## 2026-12-28 · Day 8
 
 - On a bank transfer, shop names no longer trigger a rule: `VIR SEPA PAUL DURAND` was a restaurant with

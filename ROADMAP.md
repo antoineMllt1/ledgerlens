@@ -18,7 +18,8 @@ the order can change when a measurement says it should. Checked items are done.
 - [x] Deduplication of identical lines across overlapping exports
 - [x] Rules match whole words, false positives measured on French names
 - [x] Rules on person-to-person transfers: Paul, Picard and Leclerc are names and shops
-- [ ] One answer for money sent to a person: "unsure" for `VIR SEPA PAUL`, "transfers" for Revolut's `To Paul`
+- [x] One answer for money sent to a person: "unsure" for `VIR SEPA PAUL`, "transfers" for Revolut's `To Paul`
+- [ ] Transfers to your own account at another bank: needs the holder's name, which LedgerLens never asks for
 - [x] Public real-data benchmark: adapt an open transaction dataset and publish scores
 - [x] Default model trained on real data, and an "unsure" answer instead of a confident wrong one
 - [ ] Lines with no category of ours: the default model still answers half of them

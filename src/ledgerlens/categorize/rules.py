@@ -23,6 +23,10 @@ On a bank transfer the counterparty is whoever owns the account, so a shop name 
 `SHOP_CATEGORIES` are ignored, except the `ACTIVITIES` that say what was paid for. Purposes (`LOYER`,
 `SALAIRE`) and companies that do get paid by transfer (`EDF`, `FONCIA`) match everywhere.
 
+`transfers` is money that stays yours: savings, a Revolut pocket, a currency exchange. The rail alone
+(`VIR PERMANENT`, `TRANSFER TO`) is never a reason to answer it. Money sent to a person can be a rent, a
+gift or a plumber, and the line does not say which, so no rule labels it whatever the bank's wording.
+
 `evals/rule_false_positives.py` measures what this buys on people's names, and
 `evals/public_benchmark.py` how often the rules agree with the card network on real transactions.
 """
@@ -39,7 +43,7 @@ RULES: list[tuple[Category, tuple[str, ...]]] = [
     (Category.INCOME, ("SALAIRE*", "SALARY", "PAYROLL", "REMUNERATION*")),
     (
         Category.TRANSFERS,
-        ("VIR PERMANENT", "LIVRET", "EPARGNE", "SAVINGS", "TRANSFER TO", "VIREMENT INTERNE"),
+        ("LIVRET", "EPARGNE", "SAVINGS", "VIREMENT INTERNE", "TO POCKET", "EXCHANGED TO"),
     ),
     (
         Category.FEES,
@@ -127,8 +131,8 @@ RULES: list[tuple[Category, tuple[str, ...]]] = [
     ),
 ]
 
-# Checked first: "UBER" must not swallow "UBER EATS", nor "RENT" the car rental chains, nor
-# "VIR PERMANENT" the rent, which is what standing orders are mostly for.
+# Checked first: "UBER" must not swallow "UBER EATS", nor "RENT" the car rental chains, nor a savings
+# keyword the rent.
 _PRIORITY_OVERRIDES: list[tuple[Category, tuple[str, ...]]] = [
     (Category.RESTAURANTS, ("UBER EATS*",)),
     (Category.TRAVEL, ("RENT A CAR*",)),
@@ -150,8 +154,12 @@ SHOP_CATEGORIES = frozenset(
 ACTIVITIES = frozenset({"PIZZA*", "SUSHI*", "RESTAURANT*", "HOTEL*", "RENT A CAR*"})
 
 _TRANSFER = re.compile(
-    r"^[\W\d]*(?:VIR|VIRT|VRT|VIREMENTS?|TRANSFER (?:TO|FROM)|SENT MONEY TO|RECEIVED MONEY FROM)\b"
+    r"^[\W\d]*(?:VIR|VIRT|VRT|VIREMENTS?|TRANSFER (?:PAYMENT )?(?:TO|FROM)"
+    r"|SENT MONEY TO|RECEIVED MONEY FROM)\b"
 )
+
+# A bank whose name holds the word for savings: a loan instalment or a cash withdrawal there is neither.
+_CAISSE_D_EPARGNE = re.compile(r"\bCAISSE (?:D\W?)?EPARGNE\b")
 
 
 def is_transfer(raw_description: str) -> bool:
@@ -194,6 +202,7 @@ def categorize_by_rule(
     if transfer is None:
         transfer = is_transfer(raw_description)
     haystack = strip_accents(f"{raw_description} | {merchant or ''}").upper()
+    haystack = _CAISSE_D_EPARGNE.sub("CAISSE", haystack)
     for category, pattern in _COMPILED_TRANSFER if transfer else _COMPILED:
         if pattern.search(haystack):
             return category
