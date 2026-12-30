@@ -4,6 +4,7 @@ ledgerlens synth  -o data/samples/synthetic.csv --months 6 --seed 42
 ledgerlens train                               # default model, public card data (1.2 MB download)
 ledgerlens train  labelled.csv                 # or your own labels
 ledgerlens run    statement.csv [more.ofx ...] [--model models/category.joblib] [-o categorised.csv]
+ledgerlens anomalies statement.csv [more.ofx ...]   # amounts far above your usual at a merchant
 ledgerlens summary categorised.csv
 """
 
@@ -17,6 +18,7 @@ from collections import Counter, defaultdict
 from decimal import Decimal
 from pathlib import Path
 
+from ledgerlens.anomaly.amounts import MIN_HISTORY, MIN_RATIO, find_amount_alerts
 from ledgerlens.categorize.model import CategoryModel, train_and_evaluate, train_on_public_data
 from ledgerlens.categorize.public_data import DEFAULT_DATA_DIR, PAST, fetch
 from ledgerlens.ingest.csv import read_csv
@@ -109,7 +111,7 @@ def cmd_train(a: argparse.Namespace) -> None:
     print("Weakest classes: " + ", ".join(f"{k} (F1 {v['f1-score']:.2f})" for k, v in worst))
 
 
-def cmd_run(a: argparse.Namespace) -> None:
+def _load_statements(a: argparse.Namespace) -> list[Transaction]:
     try:
         loaded = load(a.statements, fmt=a.format, dedupe=not a.no_dedupe, date_order=a.date_order)
     except ValueError as exc:  # a file the readers refuse: the message says why, a traceback would not
@@ -119,7 +121,11 @@ def cmd_run(a: argparse.Namespace) -> None:
             f"{loaded.n_sources} exports merged · {loaded.n_dropped} overlapping lines dropped",
             file=sys.stderr,
         )
-    txs = normalize(loaded.transactions)
+    return normalize(loaded.transactions)
+
+
+def cmd_run(a: argparse.Namespace) -> None:
+    txs = _load_statements(a)
     model = CategoryModel.load(a.model) if Path(a.model).exists() else None
     if model is None:
         print(f"No model at {a.model}: rules only. Train one with `ledgerlens train`.", file=sys.stderr)
@@ -139,6 +145,18 @@ def cmd_run(a: argparse.Namespace) -> None:
             print(f"{tx.booked_at}  {tx.amount:>9}  {label:<14} {conf}  {tx.merchant}")
 
 
+def cmd_anomalies(a: argparse.Namespace) -> None:
+    txs = _load_statements(a)
+    report = find_amount_alerts(txs, min_ratio=a.min_ratio, min_history=a.min_history)
+    print(
+        f"{len(txs)} transactions · {report.n_checked} purchases checked, "
+        f"{report.n_too_little_history} with too little history · {len(report.alerts)} unusual amounts"
+    )
+    for alert in report.alerts:
+        tx = alert.transaction
+        print(f"{tx.booked_at}  {tx.amount:>9}  {tx.merchant}: {alert.explain()}")
+
+
 def cmd_summary(a: argparse.Namespace) -> None:
     totals: dict[str, Decimal] = defaultdict(Decimal)
     counts: Counter[str] = Counter()
@@ -154,6 +172,15 @@ def cmd_summary(a: argparse.Namespace) -> None:
     width = max(len(k) for k, _ in rows)
     for k, v in rows:
         print(f"{k:<{width}}  {v:>10.2f}  ({counts[k]} tx)")
+
+
+def _add_statement_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument("statements", nargs="+", metavar="statement", help="one or more exports")
+    p.add_argument("--format", default=None, help=f"{' | '.join(FORMATS)} (auto-detected by default)")
+    p.add_argument("--date-order", choices=DATE_ORDERS, help="QIF only, when its dates fit both orders")
+    p.add_argument(
+        "--no-dedupe", action="store_true", help="concatenate several exports without merging overlap"
+    )
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -176,12 +203,7 @@ def main(argv: list[str] | None = None) -> None:
     tp.set_defaults(f=cmd_train)
 
     rp = s.add_parser("run", help="ingest, normalise and categorise a bank export")
-    rp.add_argument("statements", nargs="+", metavar="statement", help="one or more exports")
-    rp.add_argument("--format", default=None, help=f"{' | '.join(FORMATS)} (auto-detected by default)")
-    rp.add_argument("--date-order", choices=DATE_ORDERS, help="QIF only, when its dates fit both orders")
-    rp.add_argument(
-        "--no-dedupe", action="store_true", help="concatenate several exports without merging overlap"
-    )
+    _add_statement_args(rp)
     rp.add_argument("--model", default=str(DEFAULT_MODEL_PATH))
     rp.add_argument(
         "--min-confidence",
@@ -192,6 +214,19 @@ def main(argv: list[str] | None = None) -> None:
     rp.add_argument("--head", type=int, default=20)
     rp.add_argument("-o", "--out", default=None)
     rp.set_defaults(f=cmd_run)
+
+    ap = s.add_parser("anomalies", help="purchases far above what you usually pay the same merchant")
+    _add_statement_args(ap)
+    ap.add_argument(
+        "--min-ratio", type=float, default=MIN_RATIO, help="times the usual high (default: %(default)s)"
+    )
+    ap.add_argument(
+        "--min-history",
+        type=int,
+        default=MIN_HISTORY,
+        help="other purchases needed at the merchant (default: %(default)s)",
+    )
+    ap.set_defaults(f=cmd_anomalies)
 
     mp = s.add_parser("summary", help="totals per category of a categorised CSV")
     mp.add_argument("categorised_csv")

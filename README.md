@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/antoineMllt1/ledgerlens/actions/workflows/ci.yml"><img src="https://github.com/antoineMllt1/ledgerlens/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-3776ab?logo=python&logoColor=white" alt="Python 3.11 to 3.13">
-  <img src="https://img.shields.io/badge/tests-242-2ea44f" alt="242 tests">
+  <img src="https://img.shields.io/badge/tests-262-2ea44f" alt="262 tests">
   <img src="https://img.shields.io/badge/status-alpha-f59e0b" alt="Alpha">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
@@ -14,8 +14,8 @@
 
 Open-source transaction intelligence. LedgerLens takes a bank export and turns every line into
 something you can act on: a clean merchant name, a category with a confidence and a *source*
-(rule or model), and soon an anomaly score and a plain-language explanation from an agent that
-only ever cites the ledger.
+(rule or model), an alert with its reason when an amount is far above your usual, and soon a
+plain-language explanation from an agent that only ever cites the ledger.
 
 It is built in public, one increment a day. The plan is in [`ROADMAP.md`](ROADMAP.md), the history
 in [`CHANGELOG.md`](CHANGELOG.md).
@@ -46,6 +46,8 @@ $ ledgerlens run data/samples/synthetic.csv --head 6
   Everything else goes to a linear model on character n-grams of the descriptor, trained on real card
   purchases. When it is not confident enough the line is marked `unsure`, with its best guess kept
   apart as a suggestion. The model saves its held-out scorecard next to its weights.
+- **Flag unusual amounts**: purchases far above what you usually pay the same merchant, each with its
+  reason in one sentence. Purchases with too little history are counted apart, not passed as normal.
 - **Summarise** spend per category, as text or JSON.
 - **Generate** realistic labelled synthetic statements, including injected anomalies, so the
   project can be developed and tested without anyone's real bank data.
@@ -59,6 +61,7 @@ pip install -e ".[dev]"
 
 ledgerlens train                                             # → models/category.joblib + scorecard, ~1 min
 ledgerlens run   data/samples/synthetic.csv -o categorised.csv
+ledgerlens anomalies data/samples/synthetic.csv              # amounts far above your usual
 ledgerlens summary categorised.csv
 pytest
 ```
@@ -82,7 +85,9 @@ bank export ──▶ ingest/      canonical Transaction (schema.py)
               categorize/    rules first, then the char-n-gram model, or "unsure"
                   │           every label carries confidence + source
                   ▼
-            categorised CSV / summary        (anomaly/, agent/, api/ : see ROADMAP)
+            categorised CSV / summary        (agent/, api/ : see ROADMAP)
+
+              anomaly/       from the normalised lines: amounts far above a merchant's usual
 ```
 
 ## The scorecard, on real transactions
@@ -147,6 +152,40 @@ to` and Revolut's `To` are all checked. Money sent to a person gets no category,
 say whether it is a rent, a gift or a plumber. `transfers` is kept for money that stays yours: savings, a
 Revolut pocket, a currency exchange.
 
+## Unusual amounts, on real purchases
+
+```
+$ ledgerlens anomalies data/samples/synthetic.csv
+692 transactions · 627 purchases checked, 41 with too little history · 4 unusual amounts
+2026-09-15    -326.61  Monoprix: 7.1 times 46.18, the high end of your 51 other purchases there (typical: 18.78)
+```
+
+An amount is compared with the *usual high* of your other purchases at that merchant: the highest, once one in
+ten is set aside. From 2.5 times that figure, it is an alert.
+
+[`evals/anomaly_eval.py`](evals/anomaly_eval.py) tests this on the 2014 purchasing cards of Oklahoma State
+University (public records, coded cardholder names). The method and the 2.5 were chosen on half of the
+cardholders; the table is the other half, 1,013 people and 31,857 checked purchases. Each other method gets the
+threshold that raised as many alerts as ours on the first half.
+
+| method | purchases that raise an alert | caught if ×3 | if ×5 | if ×10 |
+|---|---:|---:|---:|---:|
+| **ratio to the usual high** | 1.6 % | **24.5 %** | **41.9 %** | **62.7 %** |
+| z-score on log amounts | 1.5 % | 22.7 % | 35.0 % | 53.4 % |
+| robust z-score (median and MAD) | 1.5 % | 15.8 % | 19.5 % | 24.9 % |
+| ratio to the median | 1.8 % | 10.3 % | 20.0 % | 42.3 % |
+| amount alone, merchant ignored | 1.3 % | 8.3 % | 15.8 % | 29.8 % |
+
+The robust z-score is the usual advice and was the plan. It loses here because some
+merchants have a MAD close to zero, as soon as half of the amounts are alike: ordinary purchases there get huge
+scores, fill up the alerts, and the threshold has to rise for everyone.
+
+What this does not say: **how many alerts are worth reading**. Nobody labelled these lines, so there is no
+precision. It misses more than a third of the amounts multiplied by 10, and most of those multiplied by 3. 47 %
+of the purchases have fewer than 5 others at the same merchant and cannot be checked at all. These are
+work purchases in the United States, not a household's. Full table, including histories that already hold a
+spike: [`evals/results/anomaly_eval.md`](evals/results/anomaly_eval.md).
+
 ## Design choices
 
 - **Rules and models are both first-class.** A rule is a decision someone can read; a model is a
@@ -158,7 +197,7 @@ Revolut pocket, a currency exchange.
   cities. `char_wb` 2–5-grams survive all of that; word tokens do not.
 - **Synthetic data with ground truth.** The generator reproduces real export conventions (card
   prefixes, dates inside the string, PayPal and Stripe wrappers, SEPA references) and injects
-  labelled duplicates, amount spikes and unknown merchants for the anomaly work to come.
+  labelled duplicates, amount spikes and unknown merchants for the anomaly detectors.
 - **Local and free first.** scikit-learn, no hosted API in the loop. When an LLM enters the
   pipeline it will be evaluated against this baseline and budgeted per answer.
 
@@ -179,9 +218,10 @@ Revolut pocket, a currency exchange.
 | [`src/ledgerlens/categorize/public_data.py`](src/ledgerlens/categorize/public_data.py) | Public card transactions the default model is trained on, category mapping |
 | [`src/ledgerlens/categorize/evaluate.py`](src/ledgerlens/categorize/evaluate.py) | Merchant-disjoint folds, rules vs model vs hybrid, confusion matrices |
 | [`src/ledgerlens/pipeline.py`](src/ledgerlens/pipeline.py) | ingest → normalise → categorise |
+| [`src/ledgerlens/anomaly/amounts.py`](src/ledgerlens/anomaly/amounts.py) | Amounts far above the usual high of their merchant, with the reason |
 | [`src/ledgerlens/synth/generate.py`](src/ledgerlens/synth/generate.py) | Labelled synthetic statements with anomalies |
-| [`src/ledgerlens/cli.py`](src/ledgerlens/cli.py) | `synth`, `train`, `run`, `summary` |
-| [`tests/`](tests) | 242 tests, no network, run in about 10 s |
+| [`src/ledgerlens/cli.py`](src/ledgerlens/cli.py) | `synth`, `train`, `run`, `anomalies`, `summary` |
+| [`tests/`](tests) | 262 tests, no network, run in about 10 s |
 | [`evals/`](evals) | Scripts behind every number above, results committed |
 | [`data/samples/synthetic.csv`](data/samples/synthetic.csv) | 12 months, 692 lines, 20 labelled anomalies |
 

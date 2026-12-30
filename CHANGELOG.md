@@ -2,6 +2,25 @@
 
 All notable changes to LedgerLens. One entry per daily increment.
 
+## 2026-12-30 · Day 10
+
+- New command, `ledgerlens anomalies statement.csv`: purchases at least 2.5 times the *usual high* of the
+  same merchant, meaning the highest of your other purchases there once one in ten is set aside. Each alert
+  says why: "5.2 times 23.82, the high end of your 50 other purchases there (typical: 12.82)".
+- The plan was a robust z-score (median and MAD). Measured on real card purchases, it does much worse, so it
+  is not what ships. On 1,013 cardholders kept out of every choice, at about the same number of alerts
+  (1.5 to 1.6 % of the checked purchases), an amount multiplied by 10 is caught **62.7 %** of the time against
+  24.9 % for MAD and 53.4 % for a plain z-score. By 3: 24.5 %, 15.8 % and 22.7 %.
+- `evals/anomaly_eval.py` does the comparison on 116,031 public purchasing-card lines (Oklahoma State
+  University, 2014, coded cardholder names, 32 MB download). They have no fraud labels: the script gives an
+  alert rate and a catch rate on multiplied amounts, not a precision.
+- On 20 synthetic years: 99 of 135 labelled spikes found, no false alert. The generator keeps normal amounts
+  inside a fixed range, so that second figure will not hold on a real statement.
+- Limits: 47 % of the real purchases have fewer than 5 others at the same merchant and are counted as not
+  checked. A second spike is often missed in a short history. Transfers are not checked. On the bundled
+  sample, both SNCF Connect spikes are missed: one falls just under 2.5 times, the other is written
+  `SNCFCONNECT` and has too little history under that name. 262 tests.
+
 ## 2026-12-29 · Day 9
 
 - Money sent to a person gets the same answer whichever bank writes it: no category from the rules, "unsure"

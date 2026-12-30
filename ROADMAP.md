@@ -28,7 +28,9 @@ the order can change when a measurement says it should. Checked items are done.
 
 ## Phase 2 · Anomaly and fraud signals (weeks 3–4)
 
-- [ ] Per-merchant amount profile (robust z-score, MAD) with explanations
+- [x] Per-merchant amount profile with explanations (ratio to the usual high: the planned MAD z-score was measured and caught far less)
+- [ ] One history per shop: `SNCFCONNECT` (PayPal, Stripe) and `SNCF CONNECT` are two merchants today
+- [ ] Merchants with too little history: 47 % of real purchases cannot be checked against their own past
 - [ ] Duplicate-charge and subscription-creep detectors
 - [ ] Isolation Forest over engineered features, evaluated on the synthetic anomaly labels
 - [ ] Recurring-payment detection (period, tolerance, next expected date)

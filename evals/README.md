@@ -95,6 +95,28 @@ ofxparse, ofxtools and beangulp. The clone commands are in the script; the sampl
 and the output is printed, not committed. These are mostly US and Australian files: none comes from a
 French bank.
 
-## Planned
+## `anomaly_eval.py`
 
-- `anomaly_eval.py`: precision/recall of each detector on the synthetic anomaly labels.
+```bash
+python evals/anomaly_eval.py                    # downloads 32 MB once → results/anomaly_eval.{json,md}
+python evals/anomaly_eval.py --synthetic-only   # offline, run in CI
+```
+
+Compares five ways to call an amount unusual at a merchant. Results in
+[`results/anomaly_eval.md`](results/anomaly_eval.md). How it is built:
+
+- **Source.** The 2014 purchasing-card lines of Oklahoma State University, public records of the State of
+  Oklahoma. The script uses the copy published by CrawlerMarv with
+  [an audit case study](https://github.com/CrawlerMarv/osu-pcard-audit-tool), chosen because cardholder names
+  are replaced by codes there. Pinned by commit and SHA-256, not committed here, and not compared with the
+  state's own file.
+- **Split.** By cardholder, on a hash of the code. The method, the 2.5 ratio and the other methods' thresholds
+  come from one half, the figures from the other.
+- **No labels.** The alert rate is the share of real purchases flagged, good or bad alerts alike. The catch
+  rate multiplies one amount at a time by 3, 5 or 10 and asks whether that line is now flagged. A fraud that
+  stays inside your usual amounts is not simulated, and would not be caught.
+- **Second spike.** The same with another purchase at the merchant already multiplied by 10. The two
+  methods built on a median lose little, but both still catch less than ours at ×10.
+
+The synthetic part scores the labelled spikes of 20 generated years. Its normal amounts never leave a fixed
+range per merchant, so its precision of 1.0 is a property of the generator.
