@@ -120,3 +120,25 @@ Compares five ways to call an amount unusual at a merchant. Results in
 
 The synthetic part scores the labelled spikes of 20 generated years. Its normal amounts never leave a fixed
 range per merchant, so its precision of 1.0 is a property of the generator.
+
+## `duplicate_eval.py`
+
+```bash
+python evals/duplicate_eval.py                    # same download → results/duplicate_eval.{json,md}
+python evals/duplicate_eval.py --synthetic-only   # offline, run in CI
+```
+
+Checks the repeated-charge alerts against the refunds in the file `anomaly_eval.py` uses, with the same two
+halves of cardholders. Results in [`results/duplicate_eval.md`](results/duplicate_eval.md). How it is built:
+
+- **Refunded.** The same person gets exactly the same amount back from the same merchant within 60 days. Each
+  credit is matched to one purchase only, the latest before it.
+- **Compared with what.** A repeat holds two charges, so it has two chances to be refunded. The fair reference
+  is the line "same amount again, more than a week later" (1.7 %), which also has two, not "charged once".
+- **What it does not say.** A cancelled hotel night is refunded without having been an error, and an error nobody
+  noticed is not refunded. The share is neither a precision nor a bound on one.
+- **Choices.** The one-day gap and the habit rule come from the first half. A stricter rule, which also drops
+  amounts paid there on two other days, does slightly better on that half, but it would miss a
+  subscription billed twice.
+- **Caught if charged twice.** The share of purchases that would raise an alert with a copy on the same day. The
+  others are amounts that already repeat there on another occasion.

@@ -4,7 +4,7 @@ ledgerlens synth  -o data/samples/synthetic.csv --months 6 --seed 42
 ledgerlens train                               # default model, public card data (1.2 MB download)
 ledgerlens train  labelled.csv                 # or your own labels
 ledgerlens run    statement.csv [more.ofx ...] [--model models/category.joblib] [-o categorised.csv]
-ledgerlens anomalies statement.csv [more.ofx ...]   # amounts far above your usual at a merchant
+ledgerlens anomalies statement.csv [more.ofx ...]   # unusual amounts, repeated charges
 ledgerlens summary categorised.csv
 """
 
@@ -19,6 +19,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from ledgerlens.anomaly.amounts import MIN_HISTORY, MIN_RATIO, find_amount_alerts
+from ledgerlens.anomaly.duplicates import find_duplicate_charges
 from ledgerlens.categorize.model import CategoryModel, train_and_evaluate, train_on_public_data
 from ledgerlens.categorize.public_data import DEFAULT_DATA_DIR, PAST, fetch
 from ledgerlens.ingest.csv import read_csv
@@ -156,6 +157,12 @@ def cmd_anomalies(a: argparse.Namespace) -> None:
         tx = alert.transaction
         print(f"{tx.booked_at}  {tx.amount:>9}  {tx.merchant}: {alert.explain()}")
 
+    duplicates = find_duplicate_charges(txs)
+    print(f"{len(duplicates)} possible duplicate charges")
+    for duplicate in duplicates:
+        tx = duplicate.transactions[-1]
+        print(f"{tx.booked_at}  {tx.amount:>9}  {tx.merchant}: {duplicate.explain()}")
+
 
 def cmd_summary(a: argparse.Namespace) -> None:
     totals: dict[str, Decimal] = defaultdict(Decimal)
@@ -215,7 +222,7 @@ def main(argv: list[str] | None = None) -> None:
     rp.add_argument("-o", "--out", default=None)
     rp.set_defaults(f=cmd_run)
 
-    ap = s.add_parser("anomalies", help="purchases far above what you usually pay the same merchant")
+    ap = s.add_parser("anomalies", help="amounts far above your usual, and charges that repeat")
     _add_statement_args(ap)
     ap.add_argument(
         "--min-ratio", type=float, default=MIN_RATIO, help="times the usual high (default: %(default)s)"

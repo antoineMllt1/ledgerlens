@@ -2,6 +2,22 @@
 
 All notable changes to LedgerLens. One entry per daily increment.
 
+## 2026-12-31 · Day 11
+
+- `ledgerlens anomalies` also lists charges that repeat: same account, merchant and exact amount, on the same
+  day or the next. An amount that repeats like this on several occasions is taken for a habit (two bus
+  tickets) and left alone. The alert says so when the same amount has already come back.
+- Checked on real money back: in the 2014 purchasing-card file, on the 1,013 cardholders kept out of every
+  choice, **7.6 %** of the 818 alerts were refunded in full within 60 days, against 1.1 % of the purchases
+  charged once and 1.7 % when the same amount comes back more than a week later. The 307 repeats left
+  alone as habits: 1.9 %.
+- `evals/duplicate_eval.py` does the comparison. A refund is evidence, not a label: 92 % of the alerts have
+  none, and nothing says how many of those were errors.
+- On 20 synthetic years: 124 of 126 labelled duplicates found, 125 alerts. The generator copies the line as
+  it is, so this only checks the code.
+- Limits: a merchant that double-bills the same amount on two occasions looks like a habit and is missed. A
+  repeat two days later is not reported. Transfers are not checked. 286 tests.
+
 ## 2026-12-30 · Day 10
 
 - New command, `ledgerlens anomalies statement.csv`: purchases at least 2.5 times the *usual high* of the

@@ -31,7 +31,8 @@ the order can change when a measurement says it should. Checked items are done.
 - [x] Per-merchant amount profile with explanations (ratio to the usual high: the planned MAD z-score was measured and caught far less)
 - [ ] One history per shop: `SNCFCONNECT` (PayPal, Stripe) and `SNCF CONNECT` are two merchants today
 - [ ] Merchants with too little history: 47 % of real purchases cannot be checked against their own past
-- [ ] Duplicate-charge and subscription-creep detectors
+- [x] Duplicate-charge detector, checked against real refunds
+- [ ] Subscription-creep detector
 - [ ] Isolation Forest over engineered features, evaluated on the synthetic anomaly labels
 - [ ] Recurring-payment detection (period, tolerance, next expected date)
 - [ ] Gradient boosting fraud model on a public card-fraud dataset, calibrated probabilities, PR curves

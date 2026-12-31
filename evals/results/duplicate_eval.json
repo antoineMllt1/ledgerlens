@@ -1,0 +1,108 @@
+{
+  "choice": {
+    "cardholders": 1005,
+    "purchases": 52033,
+    "alerts_per_cardholder_per_year": 0.81,
+    "caught_if_charged_twice": 0.9799,
+    "kinds": {
+      "charged once": {
+        "cases": 49114,
+        "refunded": 522,
+        "share": 0.0106
+      },
+      "same amount again, more than a week later": {
+        "cases": 3064,
+        "refunded": 46,
+        "share": 0.015
+      },
+      "same amount again, the same day or the next": {
+        "cases": 1019,
+        "refunded": 66,
+        "share": 0.0648
+      },
+      "of which habits, left alone": {
+        "cases": 204,
+        "refunded": 2,
+        "share": 0.0098
+      },
+      "**alerts: repeats that are not a habit**": {
+        "cases": 815,
+        "refunded": 64,
+        "share": 0.0785
+      }
+    }
+  },
+  "test": {
+    "cardholders": 1013,
+    "purchases": 60207,
+    "alerts_per_cardholder_per_year": 0.81,
+    "caught_if_charged_twice": 0.9692,
+    "kinds": {
+      "charged once": {
+        "cases": 56764,
+        "refunded": 606,
+        "share": 0.0107
+      },
+      "same amount again, more than a week later": {
+        "cases": 4106,
+        "refunded": 68,
+        "share": 0.0166
+      },
+      "same amount again, the same day or the next": {
+        "cases": 1125,
+        "refunded": 68,
+        "share": 0.0604
+      },
+      "of which habits, left alone": {
+        "cases": 307,
+        "refunded": 6,
+        "share": 0.0195
+      },
+      "**alerts: repeats that are not a habit**": {
+        "cases": 818,
+        "refunded": 62,
+        "share": 0.0758
+      }
+    }
+  },
+  "test_by_posting_date": {
+    "cardholders": 1013,
+    "purchases": 60207,
+    "alerts_per_cardholder_per_year": 0.79,
+    "caught_if_charged_twice": 0.9693,
+    "kinds": {
+      "charged once": {
+        "cases": 56796,
+        "refunded": 619,
+        "share": 0.0109
+      },
+      "same amount again, more than a week later": {
+        "cases": 4098,
+        "refunded": 71,
+        "share": 0.0173
+      },
+      "same amount again, the same day or the next": {
+        "cases": 1109,
+        "refunded": 61,
+        "share": 0.055
+      },
+      "of which habits, left alone": {
+        "cases": 308,
+        "refunded": 7,
+        "share": 0.0227
+      },
+      "**alerts: repeats that are not a habit**": {
+        "cases": 801,
+        "refunded": 54,
+        "share": 0.0674
+      }
+    }
+  },
+  "synthetic": {
+    "years": 20,
+    "lines": 13788,
+    "duplicates": 126,
+    "found": 124,
+    "alerts": 125
+  }
+}

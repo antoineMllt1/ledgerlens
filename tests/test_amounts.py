@@ -128,7 +128,7 @@ def test_cli_lists_the_labelled_spikes_of_the_sample(capsys) -> None:
     main(["anomalies", str(SAMPLE)])
     out = capsys.readouterr().out.splitlines()
     assert out[0].endswith("4 unusual amounts")
-    assert [row.split()[1] for row in out[1:]] == ["-326.61", "-124.24", "-199.50", "-183.05"]
+    assert [row.split()[1] for row in out[1:5]] == ["-326.61", "-124.24", "-199.50", "-183.05"]
 
 
 def test_eval_scores_a_line_against_the_others_only() -> None:

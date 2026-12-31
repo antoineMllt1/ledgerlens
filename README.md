@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/antoineMllt1/ledgerlens/actions/workflows/ci.yml"><img src="https://github.com/antoineMllt1/ledgerlens/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-3776ab?logo=python&logoColor=white" alt="Python 3.11 to 3.13">
-  <img src="https://img.shields.io/badge/tests-262-2ea44f" alt="262 tests">
+  <img src="https://img.shields.io/badge/tests-286-2ea44f" alt="286 tests">
   <img src="https://img.shields.io/badge/status-alpha-f59e0b" alt="Alpha">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
@@ -14,7 +14,7 @@
 
 Open-source transaction intelligence. LedgerLens takes a bank export and turns every line into
 something you can act on: a clean merchant name, a category with a confidence and a *source*
-(rule or model), an alert with its reason when an amount is far above your usual, and soon a
+(rule or model), an alert with its reason when an amount is far above your usual or charged twice, and soon a
 plain-language explanation from an agent that only ever cites the ledger.
 
 It is built in public, one increment a day. The plan is in [`ROADMAP.md`](ROADMAP.md), the history
@@ -48,6 +48,8 @@ $ ledgerlens run data/samples/synthetic.csv --head 6
   apart as a suggestion. The model saves its held-out scorecard next to its weights.
 - **Flag unusual amounts**: purchases far above what you usually pay the same merchant, each with its
   reason in one sentence. Purchases with too little history are counted apart, not passed as normal.
+- **Flag repeated charges**: the same amount at the same merchant on the same day or the next, unless that is
+  a habit there. The alert says when the money has already come back.
 - **Summarise** spend per category, as text or JSON.
 - **Generate** realistic labelled synthetic statements, including injected anomalies, so the
   project can be developed and tested without anyone's real bank data.
@@ -61,7 +63,7 @@ pip install -e ".[dev]"
 
 ledgerlens train                                             # → models/category.joblib + scorecard, ~1 min
 ledgerlens run   data/samples/synthetic.csv -o categorised.csv
-ledgerlens anomalies data/samples/synthetic.csv              # amounts far above your usual
+ledgerlens anomalies data/samples/synthetic.csv              # unusual amounts, repeated charges
 ledgerlens summary categorised.csv
 pytest
 ```
@@ -87,7 +89,7 @@ bank export ──▶ ingest/      canonical Transaction (schema.py)
                   ▼
             categorised CSV / summary        (agent/, api/ : see ROADMAP)
 
-              anomaly/       from the normalised lines: amounts far above a merchant's usual
+              anomaly/       from the normalised lines: amounts far above a merchant's usual, repeated charges
 ```
 
 ## The scorecard, on real transactions
@@ -186,6 +188,30 @@ of the purchases have fewer than 5 others at the same merchant and cannot be che
 work purchases in the United States, not a household's. Full table, including histories that already hold a
 spike: [`evals/results/anomaly_eval.md`](evals/results/anomaly_eval.md).
 
+## Charged twice, checked against real refunds
+
+```
+8 possible duplicate charges
+2026-01-13     -28.27  Pharmacie Du Centre: charged twice the same day
+```
+
+A repeat can be two bus tickets, so an amount that repeats on several occasions at a merchant is left alone. The
+same purchasing-card file has no label for duplicates, but it has the credits: did the exact amount come back
+from the same merchant within 60 days? The rule was chosen on half of the cardholders, the table is the other
+half ([`evals/duplicate_eval.py`](evals/duplicate_eval.py)).
+
+| same person, same merchant | cases | refunded in full |
+|---|---:|---:|
+| charged once | 56,764 | 1.1 % |
+| same amount again, more than a week later | 4,106 | 1.7 % |
+| repeated within a day, left alone as a habit | 307 | 1.9 % |
+| **repeated within a day, alert** | 818 | **7.6 %** |
+
+So the alerts point at the right place, and that is all this shows. **It is not a precision**: 92 % of the alerts
+have no refund, and nothing says how many of those were errors nobody claimed. A cancelled booking also looks
+like a refund. A merchant that double-bills the same amount on two occasions passes for a habit and is
+missed. Full table: [`evals/results/duplicate_eval.md`](evals/results/duplicate_eval.md).
+
 ## Design choices
 
 - **Rules and models are both first-class.** A rule is a decision someone can read; a model is a
@@ -219,9 +245,10 @@ spike: [`evals/results/anomaly_eval.md`](evals/results/anomaly_eval.md).
 | [`src/ledgerlens/categorize/evaluate.py`](src/ledgerlens/categorize/evaluate.py) | Merchant-disjoint folds, rules vs model vs hybrid, confusion matrices |
 | [`src/ledgerlens/pipeline.py`](src/ledgerlens/pipeline.py) | ingest → normalise → categorise |
 | [`src/ledgerlens/anomaly/amounts.py`](src/ledgerlens/anomaly/amounts.py) | Amounts far above the usual high of their merchant, with the reason |
+| [`src/ledgerlens/anomaly/duplicates.py`](src/ledgerlens/anomaly/duplicates.py) | Same amount charged again within a day, habits left alone |
 | [`src/ledgerlens/synth/generate.py`](src/ledgerlens/synth/generate.py) | Labelled synthetic statements with anomalies |
 | [`src/ledgerlens/cli.py`](src/ledgerlens/cli.py) | `synth`, `train`, `run`, `anomalies`, `summary` |
-| [`tests/`](tests) | 262 tests, no network, run in about 10 s |
+| [`tests/`](tests) | 286 tests, no network, run in about 10 s |
 | [`evals/`](evals) | Scripts behind every number above, results committed |
 | [`data/samples/synthetic.csv`](data/samples/synthetic.csv) | 12 months, 692 lines, 20 labelled anomalies |
 

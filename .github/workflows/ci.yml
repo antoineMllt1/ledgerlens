@@ -33,3 +33,5 @@ jobs:
         run: python evals/merchant_disjoint.py data/samples/synthetic.csv --out-dir /tmp/evals
       - name: Unusual-amount eval, synthetic labels only (no download)
         run: python evals/anomaly_eval.py --synthetic-only
+      - name: Duplicate-charge eval, synthetic labels only (no download)
+        run: python evals/duplicate_eval.py --synthetic-only

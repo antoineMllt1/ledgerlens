@@ -27,7 +27,7 @@ MIN_HISTORY = 5
 
 _SET_ASIDE = 10  # one line in ten, so that a past spike does not hide the next one
 T = TypeVar("T", Decimal, float)
-_NO_MERCHANT = "Unknown"  # what normalize_merchant returns when nothing is left of the descriptor
+NO_MERCHANT = "Unknown"  # what normalize_merchant returns when nothing is left of the descriptor
 
 
 @dataclass(frozen=True)
@@ -69,7 +69,7 @@ def usual_highs(amounts: Sequence[T]) -> list[T]:
     return out
 
 
-def _is_purchase(tx: Transaction) -> bool:
+def is_purchase(tx: Transaction) -> bool:
     """Transfers are left out: the detector has only been measured on card purchases, and what you send
     to a person or to your savings has no usual price."""
     transfer = is_transfer(tx.raw_description) if tx.is_transfer is None else tx.is_transfer
@@ -85,11 +85,11 @@ def find_amount_alerts(
     groups: dict[tuple[str, str], list[Transaction]] = defaultdict(list)
     n_purchases = 0
     for tx in txs:
-        if not _is_purchase(tx):
+        if not is_purchase(tx):
             continue
         n_purchases += 1
         merchant = tx.merchant or normalize_merchant(tx.raw_description)
-        if merchant != _NO_MERCHANT:
+        if merchant != NO_MERCHANT:
             groups[(merchant.casefold(), tx.currency)].append(tx)
 
     alerts: list[AmountAlert] = []
