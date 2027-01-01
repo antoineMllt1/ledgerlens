@@ -5,6 +5,7 @@ ledgerlens train                               # default model, public card data
 ledgerlens train  labelled.csv                 # or your own labels
 ledgerlens run    statement.csv [more.ofx ...] [--model models/category.joblib] [-o categorised.csv]
 ledgerlens anomalies statement.csv [more.ofx ...]   # unusual amounts, repeated charges
+ledgerlens recurring statement.csv [more.ofx ...]   # regular payments and their next date
 ledgerlens summary categorised.csv
 """
 
@@ -26,6 +27,7 @@ from ledgerlens.ingest.csv import read_csv
 from ledgerlens.ingest.qif import DATE_ORDERS
 from ledgerlens.ingest.reader import FORMATS
 from ledgerlens.pipeline import DEFAULT_MODEL_PATH, categorize, load, normalize
+from ledgerlens.recurring.detect import find_recurring
 from ledgerlens.schema import Category, Transaction
 from ledgerlens.synth.generate import generate, write_csv
 
@@ -164,6 +166,23 @@ def cmd_anomalies(a: argparse.Namespace) -> None:
         print(f"{tx.booked_at}  {tx.amount:>9}  {tx.merchant}: {duplicate.explain()}")
 
 
+def cmd_recurring(a: argparse.Namespace) -> None:
+    txs = _load_statements(a)
+    payments = find_recurring(txs)
+    active = [r for r in payments if r.is_active]
+    stopped = [r for r in payments if not r.is_active]
+    monthly: dict[str, Decimal] = defaultdict(Decimal)
+    for r in active:
+        monthly[r.last.currency] += r.per_month
+    total = "".join(f" · about {amount:.2f} {currency} a month" for currency, amount in monthly.items())
+    print(f"{len(txs)} transactions · {len(active)} recurring payments{total}")
+    for r in active:
+        print(f"{r.next_expected}  {r.last.amount:>9}  {r.merchant}: {r.explain()}")
+    print(f"{len(stopped)} no longer seen")
+    for r in stopped:
+        print(f"{r.next_expected}  {r.last.amount:>9}  {r.merchant}: {r.explain()}")
+
+
 def cmd_summary(a: argparse.Namespace) -> None:
     totals: dict[str, Decimal] = defaultdict(Decimal)
     counts: Counter[str] = Counter()
@@ -234,6 +253,10 @@ def main(argv: list[str] | None = None) -> None:
         help="other purchases needed at the merchant (default: %(default)s)",
     )
     ap.set_defaults(f=cmd_anomalies)
+
+    cp = s.add_parser("recurring", help="payments that come back every month or quarter, and the next date")
+    _add_statement_args(cp)
+    cp.set_defaults(f=cmd_recurring)
 
     mp = s.add_parser("summary", help="totals per category of a categorised CSV")
     mp.add_argument("categorised_csv")

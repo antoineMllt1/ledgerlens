@@ -34,7 +34,8 @@ the order can change when a measurement says it should. Checked items are done.
 - [x] Duplicate-charge detector, checked against real refunds
 - [ ] Subscription-creep detector
 - [ ] Isolation Forest over engineered features, evaluated on the synthetic anomaly labels
-- [ ] Recurring-payment detection (period, tolerance, next expected date)
+- [x] Recurring-payment detection (period, tolerance, next expected date), checked against what was charged next
+- [ ] Yearly payments: one year of public data cannot check them, so they are not detected
 - [ ] Gradient boosting fraud model on a public card-fraud dataset, calibrated probabilities, PR curves
 - [ ] Alert ranking with a cost model (what is worth a human's minute)
 

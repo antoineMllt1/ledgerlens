@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/antoineMllt1/ledgerlens/actions/workflows/ci.yml"><img src="https://github.com/antoineMllt1/ledgerlens/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-3776ab?logo=python&logoColor=white" alt="Python 3.11 to 3.13">
-  <img src="https://img.shields.io/badge/tests-286-2ea44f" alt="286 tests">
+  <img src="https://img.shields.io/badge/tests-316-2ea44f" alt="316 tests">
   <img src="https://img.shields.io/badge/status-alpha-f59e0b" alt="Alpha">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
@@ -51,6 +51,8 @@ $ ledgerlens run data/samples/synthetic.csv --head 6
 - **Flag repeated charges**: the same amount at the same merchant on the same day or the next, unless that is
   a habit there. The alert says when the money has already come back.
 - **Summarise** spend per category, as text or JSON.
+- **List recurring payments**: what comes back every month or quarter, when the next one is due, what it adds
+  up to per month, and what stopped coming.
 - **Generate** realistic labelled synthetic statements, including injected anomalies, so the
   project can be developed and tested without anyone's real bank data.
 
@@ -64,6 +66,7 @@ pip install -e ".[dev]"
 ledgerlens train                                             # → models/category.joblib + scorecard, ~1 min
 ledgerlens run   data/samples/synthetic.csv -o categorised.csv
 ledgerlens anomalies data/samples/synthetic.csv              # unusual amounts, repeated charges
+ledgerlens recurring data/samples/synthetic.csv              # monthly and quarterly payments, next dates
 ledgerlens summary categorised.csv
 pytest
 ```
@@ -90,6 +93,7 @@ bank export ──▶ ingest/      canonical Transaction (schema.py)
             categorised CSV / summary        (agent/, api/ : see ROADMAP)
 
               anomaly/       from the normalised lines: amounts far above a merchant's usual, repeated charges
+              recurring/     from the same lines: monthly and quarterly payments, next expected date
 ```
 
 ## The scorecard, on real transactions
@@ -212,6 +216,35 @@ have no refund, and nothing says how many of those were errors nobody claimed. A
 like a refund. A merchant that double-bills the same amount on two occasions passes for a habit and is
 missed. Full table: [`evals/results/duplicate_eval.md`](evals/results/duplicate_eval.md).
 
+## Recurring payments, checked against what came next
+
+```
+$ ledgerlens recurring data/samples/synthetic.csv
+692 transactions · 5 recurring payments · about 592.58 EUR a month
+2027-01-03     -30.99  Orange: monthly, 6 charges, between 30.99 and 46.12; next around 2027-01-03
+2027-01-06     -20.00  Anthropic: monthly, 12 charges, same amount; next around 2027-01-06
+```
+
+Three charges in a row, each about a month after the one before, make a recurring payment when the amount never
+changes; four when it does. Nobody labelled these payments in the purchasing-card file, but time does: at the end
+of each month the detector announces the next dates, and the following lines say whether the charge came
+([`evals/recurring_eval.py`](evals/recurring_eval.py)). The rule was chosen on half of the cardholders, the table
+is the other half.
+
+| how the next date is announced | payments | on time | first prediction only | same, half a period off |
+|---|---:|---:|---:|---:|
+| charged three months in a row, so again in a month | 1,687 | 46.2 % | 36.8 % | 25.6 % |
+| **LedgerLens** | 288 | **78.5 %** | **70.5 %** | **3.5 %** |
+
+On time means within 4 days (7 for a quarterly payment), and for the same amount if it had never changed. The last
+column is luck: a date where nothing is due.
+
+What this does not say: **how many recurring payments are missed**. On the synthetic years it finds 144 of 200,
+because a single date off by more than 4 days restarts the count, and the generator moves bills by up to 6. On
+the bundled sample it lists 5 of the 10. Quarterly rests on 4 payments, yearly is not detected, and transfers
+(a rent by standing order) are not in the public file. Full table, with what was tried and left out:
+[`evals/results/recurring_eval.md`](evals/results/recurring_eval.md).
+
 ## Design choices
 
 - **Rules and models are both first-class.** A rule is a decision someone can read; a model is a
@@ -246,9 +279,10 @@ missed. Full table: [`evals/results/duplicate_eval.md`](evals/results/duplicate_
 | [`src/ledgerlens/pipeline.py`](src/ledgerlens/pipeline.py) | ingest → normalise → categorise |
 | [`src/ledgerlens/anomaly/amounts.py`](src/ledgerlens/anomaly/amounts.py) | Amounts far above the usual high of their merchant, with the reason |
 | [`src/ledgerlens/anomaly/duplicates.py`](src/ledgerlens/anomaly/duplicates.py) | Same amount charged again within a day, habits left alone |
+| [`src/ledgerlens/recurring/detect.py`](src/ledgerlens/recurring/detect.py) | Monthly and quarterly payments, next expected date, what stopped |
 | [`src/ledgerlens/synth/generate.py`](src/ledgerlens/synth/generate.py) | Labelled synthetic statements with anomalies |
-| [`src/ledgerlens/cli.py`](src/ledgerlens/cli.py) | `synth`, `train`, `run`, `anomalies`, `summary` |
-| [`tests/`](tests) | 286 tests, no network, run in about 10 s |
+| [`src/ledgerlens/cli.py`](src/ledgerlens/cli.py) | `synth`, `train`, `run`, `anomalies`, `recurring`, `summary` |
+| [`tests/`](tests) | 316 tests, no network, run in about 10 s |
 | [`evals/`](evals) | Scripts behind every number above, results committed |
 | [`data/samples/synthetic.csv`](data/samples/synthetic.csv) | 12 months, 692 lines, 20 labelled anomalies |
 

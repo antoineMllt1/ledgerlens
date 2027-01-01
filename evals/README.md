@@ -142,3 +142,29 @@ halves of cardholders. Results in [`results/duplicate_eval.md`](results/duplicat
   subscription billed twice.
 - **Caught if charged twice.** The share of purchases that would raise an alert with a copy on the same day. The
   others are amounts that already repeat there on another occasion.
+
+## `recurring_eval.py`
+
+```bash
+python evals/recurring_eval.py                    # same download → results/recurring_eval.{json,md}
+python evals/recurring_eval.py --synthetic-only   # offline, run in CI
+```
+
+Checks the announced dates of recurring payments against the lines that follow, with the same file and the same
+two halves of cardholders. Results in [`results/recurring_eval.md`](results/recurring_eval.md). How it is built:
+
+- **Predictions.** At the end of each month from March to November 2014, the detector only sees the lines so far.
+  Those whose window goes past December 24 are not scored: the file stops at what was posted by the 31st.
+- **On time.** Same person, same merchant, within the tolerance. When every charge so far had one amount, the next
+  must have it too, so a price change counts as a miss.
+- **Luck.** The same predictions moved by half a period. At a merchant used every three days any date is right, and
+  this column shows it.
+- **First prediction only.** A subscription that lasts all year is predicted up to nine times and would weigh nine
+  times more than one cancelled in May.
+- **A miss** can be a cancelled subscription or a card that changed hands, so this is not the share of payments
+  that were wrongly called recurring.
+- **Choices**, all on the first half: monthly within 4 days (2, 3 and 5 were tried), four charges when the amount
+  varies, next date counted from the last charge (the median day did no better). Comparing every charge with one
+  fixed due date finds more on the synthetic years, and the same trade-off on real purchases: not used.
+- **Weekly and two-weekly** were dropped on that half, for lack of cases. On the other half the two-weekly ones
+  come out better (62.5 % on 40 predictions, 15 % by luck), which was seen after the choice and changes nothing.

@@ -2,6 +2,24 @@
 
 All notable changes to LedgerLens. One entry per daily increment.
 
+## 2027-01-01 · Day 12
+
+- New command, `ledgerlens recurring statement.csv`: payments that come back every month or every quarter, the
+  next expected date, what they add up to per month, and those that stopped coming. Three charges in a row are
+  enough when the amount never changes, four when it does. A subscription is also found among other purchases
+  at the same merchant. Standing orders count, so a rent does too.
+- Checked on what was really charged next, in the 2014 purchasing-card file: at the end of each month the
+  detector announces a date for each payment. On the 1,013 cardholders kept out of every choice, **78.5 %** of
+  973 predictions came within 4 days (7 for a quarter), 70.5 % counting only the first prediction of each of
+  the 288 payments. The same predictions half a period off: 3.5 %. "Charged three months in a row, so again
+  next month": 46.2 %, and 25.6 % by luck.
+- Weekly and two-weekly rhythms were tried and left out: 21 and 24 payments on the half used to choose.
+- On 20 synthetic years: 144 of 200 monthly payments found, 1 listed that is not one. The generator moves
+  a bill by up to 6 days, the detector allows 4.
+- Limits: how many recurring payments are missed on real data is unknown. One date off by more than 4 days
+  restarts the count. Quarterly rests on 4 payments. No yearly payments. Transfers are not in the public file,
+  so nothing is measured on them. 316 tests.
+
 ## 2026-12-31 · Day 11
 
 - `ledgerlens anomalies` also lists charges that repeat: same account, merchant and exact amount, on the same
