@@ -18,7 +18,7 @@ from statistics import median
 from typing import TypeVar
 
 from ledgerlens.categorize.rules import is_transfer
-from ledgerlens.normalize.merchant import normalize_merchant
+from ledgerlens.normalize.merchant import merchant_key, normalize_merchant
 from ledgerlens.schema import Transaction
 
 MIN_RATIO = 2.5
@@ -90,7 +90,7 @@ def find_amount_alerts(
         n_purchases += 1
         merchant = tx.merchant or normalize_merchant(tx.raw_description)
         if merchant != NO_MERCHANT:
-            groups[(merchant.casefold(), tx.currency)].append(tx)
+            groups[(merchant_key(merchant), tx.currency)].append(tx)
 
     alerts: list[AmountAlert] = []
     n_checked = 0

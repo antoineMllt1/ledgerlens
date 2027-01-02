@@ -10,9 +10,9 @@ Half a period off: the same predictions moved to a date where nothing is due, wh
 
 | payments | predictions | on time | first prediction only | half a period off | on time, half used to choose |
 |---|---:|---:|---:|---:|---:|
-| **what ships: monthly and quarterly** (288) | 973 | 78.5% | 70.5% | 3.5% | 78.9% |
-| monthly, same amount (171) | 577 | 78.0% | 69.0% | 2.6% | 78.6% |
-| monthly, amount varies (113) | 386 | 79.5% | 72.6% | 4.9% | 80.5% |
+| **what ships: monthly and quarterly** (291) | 982 | 78.6% | 70.8% | 3.4% | 79.7% |
+| monthly, same amount (173) | 586 | 78.2% | 69.4% | 2.6% | 79.7% |
+| monthly, amount varies (113) | 385 | 79.5% | 72.6% | 4.7% | 81.0% |
 | quarterly (4) | 10 | 70.0% | 75.0% | 0.0% | 55.6% |
 
 A miss can be a cancelled subscription or a card that changed hands: the file does not say.
@@ -21,11 +21,11 @@ A miss can be a cancelled subscription or a card that changed hands: the file do
 
 | payments | predictions | on time | first prediction only | half a period off | on time, half used to choose |
 |---|---:|---:|---:|---:|---:|
-| merchant charged three months in a row (1,687) | 5,048 | 46.2% | 36.8% | 25.6% | 46.0% |
-| monthly, amount varies, 3 charges are enough (229) | 653 | 67.2% | 52.0% | 7.3% | 68.0% |
-| every two weeks (23) | 40 | 62.5% | 52.2% | 15.0% | 36.7% |
-| weekly (50) | 75 | 54.7% | 44.0% | 29.3% | 51.7% |
+| merchant charged three months in a row (1,708) | 5,157 | 46.1% | 36.9% | 25.6% | 46.2% |
+| monthly, amount varies, 3 charges are enough (237) | 660 | 66.4% | 50.2% | 7.4% | 68.1% |
+| every two weeks (24) | 41 | 61.0% | 50.0% | 14.6% | 36.7% |
+| weekly (53) | 79 | 53.2% | 43.4% | 29.1% | 57.6% |
 
 ## Synthetic labels
 
-20 generated years, 200 payments made once a month: 144 listed at the end of the year. Listed without being recurring: 1. The generator draws the day of a bill between the 3rd and the 9th, so two bills in a row can be up to 6 days off a month. The detector allows 4.
+20 generated years, 200 payments made once a month: 153 listed at the end of the year. Listed without being recurring: 1. The generator draws the day of a bill between the 3rd and the 9th, so two bills in a row can be up to 6 days off a month. The detector allows 4.

@@ -121,6 +121,24 @@ Compares five ways to call an amount unusual at a merchant. Results in
 The synthetic part scores the labelled spikes of 20 generated years. Its normal amounts never leave a fixed
 range per merchant, so its precision of 1.0 is a property of the generator.
 
+## `merchant_key_eval.py`
+
+```bash
+python evals/merchant_key_eval.py   # same download → results/merchant_key_eval.{json,md}
+```
+
+Checks how the detectors decide that two names are one merchant, on the file `anomaly_eval.py` uses, with the same
+two halves of cardholders. Results in [`results/merchant_key_eval.md`](results/merchant_key_eval.md).
+
+- **Same activity.** Each pair of spellings joined in somebody's purchases counts once, and is judged on the
+  network's category, the one most of its lines carry. It is evidence, not a precision: on the first half, most of
+  the pairs that disagree are branches of one chain filed under two categories (Office Depot, Wal-Mart), and two
+  different shops of the same trade would agree.
+- **Cut names** were tried (a name of 8 letters or more that starts a longer one) and left out: the pairs they add
+  agree 85 % of the time instead of 95 %, for half a point of history, and the group of a line would then depend
+  on which other lines are in the file.
+- The three other evals group lines with the same key, so their figures moved a little when it changed.
+
 ## `duplicate_eval.py`
 
 ```bash
@@ -167,4 +185,4 @@ two halves of cardholders. Results in [`results/recurring_eval.md`](results/recu
   varies, next date counted from the last charge (the median day did no better). Comparing every charge with one
   fixed due date finds more on the synthetic years, and the same trade-off on real purchases: not used.
 - **Weekly and two-weekly** were dropped on that half, for lack of cases. On the other half the two-weekly ones
-  come out better (62.5 % on 40 predictions, 15 % by luck), which was seen after the choice and changes nothing.
+  come out better (61.0 % on 41 predictions, 14.6 % by luck), which was seen after the choice and changes nothing.

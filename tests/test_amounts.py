@@ -119,6 +119,13 @@ def test_merchant_case_does_not_split_the_history() -> None:
     assert len(find_amount_alerts([*txs, line("-900.00", day=40)]).alerts) == 1
 
 
+def test_a_glued_name_or_a_store_number_does_not_split_the_history() -> None:
+    names = ("CB SNCF CONNECT PARIS", "PAYPAL *SNCFCONNECT", "CB SNCF-CONNECT 0137 LYON")
+    lines = [line(a, names[i % 3], day=i) for i, a in enumerate((*USUAL, "-124.24"))]
+    (alert,) = find_amount_alerts(lines).alerts
+    assert alert.n_others == 6
+
+
 def test_min_history_of_zero_is_refused() -> None:
     with pytest.raises(ValueError, match="min_history"):
         find_amount_alerts([], min_history=0)
@@ -127,7 +134,7 @@ def test_min_history_of_zero_is_refused() -> None:
 def test_cli_lists_the_labelled_spikes_of_the_sample(capsys) -> None:
     main(["anomalies", str(SAMPLE)])
     out = capsys.readouterr().out.splitlines()
-    assert out[0].endswith("4 unusual amounts")
+    assert out[0].endswith("5 unusual amounts")
     assert [row.split()[1] for row in out[1:5]] == ["-326.61", "-124.24", "-199.50", "-183.05"]
 
 

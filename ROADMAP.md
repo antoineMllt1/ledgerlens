@@ -29,8 +29,9 @@ the order can change when a measurement says it should. Checked items are done.
 ## Phase 2 · Anomaly and fraud signals (weeks 3–4)
 
 - [x] Per-merchant amount profile with explanations (ratio to the usual high: the planned MAD z-score was measured and caught far less)
-- [ ] One history per shop: `SNCFCONNECT` (PayPal, Stripe) and `SNCF CONNECT` are two merchants today
-- [ ] Merchants with too little history: 47 % of real purchases cannot be checked against their own past
+- [x] One history per shop: `SNCFCONNECT` (PayPal, Stripe), `SNCF CONNECT` and store numbers, checked against the card network's categories
+- [ ] Names cut off by the bank (`TOTALENERGI`, `CARREFOURMA`) still have their own history
+- [ ] Merchants with too little history: 46 % of real purchases cannot be checked against their own past
 - [x] Duplicate-charge detector, checked against real refunds
 - [ ] Subscription-creep detector
 - [ ] Isolation Forest over engineered features, evaluated on the synthetic anomaly labels

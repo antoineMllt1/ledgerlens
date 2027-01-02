@@ -2,25 +2,25 @@
   "cardholders": 1013,
   "choice": {
     "**what ships: monthly and quarterly**": {
-      "predictions": 819,
-      "payments": 238,
-      "on_time": 0.7888,
-      "on_time_first_prediction": 0.7269,
-      "on_time_by_luck": 0.0244
+      "predictions": 853,
+      "payments": 241,
+      "on_time": 0.7972,
+      "on_time_first_prediction": 0.7344,
+      "on_time_by_luck": 0.0234
     },
     "monthly, same amount": {
-      "predictions": 472,
-      "payments": 132,
-      "on_time": 0.786,
-      "on_time_first_prediction": 0.7348,
-      "on_time_by_luck": 0.0106
+      "predictions": 498,
+      "payments": 134,
+      "on_time": 0.7972,
+      "on_time_first_prediction": 0.7463,
+      "on_time_by_luck": 0.01
     },
     "monthly, amount varies": {
-      "predictions": 323,
-      "payments": 98,
-      "on_time": 0.805,
-      "on_time_first_prediction": 0.7245,
-      "on_time_by_luck": 0.0464
+      "predictions": 331,
+      "payments": 99,
+      "on_time": 0.8097,
+      "on_time_first_prediction": 0.7273,
+      "on_time_by_luck": 0.0453
     },
     "quarterly": {
       "predictions": 27,
@@ -30,18 +30,18 @@
       "on_time_by_luck": 0.0
     },
     "merchant charged three months in a row": {
-      "predictions": 4306,
-      "payments": 1469,
-      "on_time": 0.4598,
-      "on_time_first_prediction": 0.3567,
+      "predictions": 4381,
+      "payments": 1492,
+      "on_time": 0.4622,
+      "on_time_first_prediction": 0.3606,
       "on_time_by_luck": 0.2506
     },
     "monthly, amount varies, 3 charges are enough": {
-      "predictions": 560,
-      "payments": 211,
-      "on_time": 0.6804,
-      "on_time_first_prediction": 0.5024,
-      "on_time_by_luck": 0.0679
+      "predictions": 574,
+      "payments": 217,
+      "on_time": 0.6812,
+      "on_time_first_prediction": 0.4977,
+      "on_time_by_luck": 0.0697
     },
     "every two weeks": {
       "predictions": 30,
@@ -51,34 +51,34 @@
       "on_time_by_luck": 0.2667
     },
     "weekly": {
-      "predictions": 29,
+      "predictions": 33,
       "payments": 21,
-      "on_time": 0.5172,
+      "on_time": 0.5758,
       "on_time_first_prediction": 0.4762,
-      "on_time_by_luck": 0.1724
+      "on_time_by_luck": 0.1818
     }
   },
   "test": {
     "**what ships: monthly and quarterly**": {
-      "predictions": 973,
-      "payments": 288,
-      "on_time": 0.7852,
-      "on_time_first_prediction": 0.7049,
-      "on_time_by_luck": 0.0349
+      "predictions": 982,
+      "payments": 291,
+      "on_time": 0.7862,
+      "on_time_first_prediction": 0.7079,
+      "on_time_by_luck": 0.0336
     },
     "monthly, same amount": {
-      "predictions": 577,
-      "payments": 171,
-      "on_time": 0.7799,
-      "on_time_first_prediction": 0.6901,
-      "on_time_by_luck": 0.026
+      "predictions": 586,
+      "payments": 173,
+      "on_time": 0.7816,
+      "on_time_first_prediction": 0.6936,
+      "on_time_by_luck": 0.0256
     },
     "monthly, amount varies": {
-      "predictions": 386,
+      "predictions": 385,
       "payments": 113,
-      "on_time": 0.7953,
+      "on_time": 0.7948,
       "on_time_first_prediction": 0.7257,
-      "on_time_by_luck": 0.0492
+      "on_time_by_luck": 0.0468
     },
     "quarterly": {
       "predictions": 10,
@@ -88,38 +88,38 @@
       "on_time_by_luck": 0.0
     },
     "merchant charged three months in a row": {
-      "predictions": 5048,
-      "payments": 1687,
-      "on_time": 0.4622,
-      "on_time_first_prediction": 0.3675,
-      "on_time_by_luck": 0.2559
+      "predictions": 5157,
+      "payments": 1708,
+      "on_time": 0.4611,
+      "on_time_first_prediction": 0.3689,
+      "on_time_by_luck": 0.2564
     },
     "monthly, amount varies, 3 charges are enough": {
-      "predictions": 653,
-      "payments": 229,
-      "on_time": 0.6723,
-      "on_time_first_prediction": 0.5197,
-      "on_time_by_luck": 0.0735
+      "predictions": 660,
+      "payments": 237,
+      "on_time": 0.6636,
+      "on_time_first_prediction": 0.5021,
+      "on_time_by_luck": 0.0742
     },
     "every two weeks": {
-      "predictions": 40,
-      "payments": 23,
-      "on_time": 0.625,
-      "on_time_first_prediction": 0.5217,
-      "on_time_by_luck": 0.15
+      "predictions": 41,
+      "payments": 24,
+      "on_time": 0.6098,
+      "on_time_first_prediction": 0.5,
+      "on_time_by_luck": 0.1463
     },
     "weekly": {
-      "predictions": 75,
-      "payments": 50,
-      "on_time": 0.5467,
-      "on_time_first_prediction": 0.44,
-      "on_time_by_luck": 0.2933
+      "predictions": 79,
+      "payments": 53,
+      "on_time": 0.5316,
+      "on_time_first_prediction": 0.434,
+      "on_time_by_luck": 0.2911
     }
   },
   "synthetic": {
     "years": 20,
     "recurring": 200,
-    "found": 144,
+    "found": 153,
     "listed_but_not_recurring": 1
   }
 }

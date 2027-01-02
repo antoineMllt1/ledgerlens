@@ -17,7 +17,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 from ledgerlens.anomaly.amounts import NO_MERCHANT, is_purchase
-from ledgerlens.normalize.merchant import normalize_merchant
+from ledgerlens.normalize.merchant import merchant_key, normalize_merchant
 from ledgerlens.schema import Transaction
 
 MAX_GAP_DAYS = 1
@@ -66,7 +66,7 @@ def find_duplicate_charges(
         merchant = tx.merchant or normalize_merchant(tx.raw_description)
         if merchant == NO_MERCHANT:
             continue
-        key = (tx.account, merchant.casefold(), tx.currency, abs(tx.amount))
+        key = (tx.account, merchant_key(merchant), tx.currency, abs(tx.amount))
         if is_purchase(tx):
             charges[key].append(tx)
         elif tx.amount > 0:

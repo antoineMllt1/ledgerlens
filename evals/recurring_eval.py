@@ -33,6 +33,7 @@ from pathlib import Path
 from anomaly_eval import DATA, RESULTS, SYNTHETIC_SEEDS, fetch
 from duplicate_eval import load_lines
 
+from ledgerlens.normalize.merchant import merchant_key
 from ledgerlens.recurring.detect import PERIODS, Period, RecurringPayment, find_recurring
 from ledgerlens.schema import Category, Transaction
 from ledgerlens.synth.generate import RECURRING, generate
@@ -67,7 +68,7 @@ def three_months_in_a_row(txs: Lines, as_of: date) -> list[RecurringPayment]:
     this_month = as_of.year * 12 + as_of.month
     for tx in txs:
         if tx.is_debit and tx.booked_at <= as_of:
-            groups[(tx.account, tx.merchant.casefold())].append(tx)
+            groups[(tx.account, merchant_key(tx.merchant))].append(tx)
     found = []
     for group in groups.values():
         recent = [
@@ -87,7 +88,7 @@ def score(txs: Lines, find: Finder, same_amount: bool | None = None) -> dict:
     charges: dict[tuple[str, str], list[Transaction]] = defaultdict(list)
     for tx in txs:
         if tx.is_debit:
-            charges[(tx.account, tx.merchant.casefold())].append(tx)
+            charges[(tx.account, merchant_key(tx.merchant))].append(tx)
     n = on_time = by_luck = first = 0
     seen: set[tuple] = set()
     for cutoff in CUTOFFS:
@@ -97,7 +98,7 @@ def score(txs: Lines, find: Finder, same_amount: bool | None = None) -> dict:
                 continue
             if same_amount is not None and r.same_amount is not same_amount:
                 continue
-            merchant = (r.last.account, r.merchant.casefold())
+            merchant = (r.last.account, merchant_key(r.merchant))
             later = [
                 tx.booked_at
                 for tx in charges[merchant]

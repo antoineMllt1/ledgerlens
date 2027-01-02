@@ -93,6 +93,13 @@ def test_transfers_and_lines_with_no_merchant_are_left_out(
     assert not find_duplicate_charges([line(4, **kw), line(4, **kw)])
 
 
+def test_the_second_charge_may_be_written_differently() -> None:
+    (alert,) = find_duplicate_charges(
+        [line(4, description="CB UBER EATS"), line(4, description="PAYPAL *UBEREATS")]
+    )
+    assert len(alert.transactions) == 2
+
+
 def test_a_negative_gap_is_refused() -> None:
     with pytest.raises(ValueError, match="max_gap_days"):
         find_duplicate_charges([], max_gap_days=-1)

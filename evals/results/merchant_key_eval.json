@@ -1,0 +1,59 @@
+{
+  "cardholders": 1013,
+  "purchases": 60207,
+  "by_luck": 0.0741,
+  "choice": {
+    "exact name (before)": {
+      "share_with_enough_history": 0.4754,
+      "pairs_of_spellings": 0,
+      "same_activity": null
+    },
+    "spaces and punctuation ignored": {
+      "share_with_enough_history": 0.4764,
+      "pairs_of_spellings": 19,
+      "same_activity": 0.7895
+    },
+    "**letters only (ours)**": {
+      "share_with_enough_history": 0.4891,
+      "pairs_of_spellings": 672,
+      "same_activity": 0.942
+    },
+    "ours, and a name of 8+ letters that starts a longer one": {
+      "share_with_enough_history": 0.4937,
+      "pairs_of_spellings": 1036,
+      "same_activity": 0.9112
+    },
+    "first word": {
+      "share_with_enough_history": 0.5174,
+      "pairs_of_spellings": 3347,
+      "same_activity": 0.5692
+    }
+  },
+  "test": {
+    "exact name (before)": {
+      "share_with_enough_history": 0.5291,
+      "pairs_of_spellings": 0,
+      "same_activity": null
+    },
+    "spaces and punctuation ignored": {
+      "share_with_enough_history": 0.53,
+      "pairs_of_spellings": 22,
+      "same_activity": 0.9091
+    },
+    "**letters only (ours)**": {
+      "share_with_enough_history": 0.5422,
+      "pairs_of_spellings": 617,
+      "same_activity": 0.9498
+    },
+    "ours, and a name of 8+ letters that starts a longer one": {
+      "share_with_enough_history": 0.5466,
+      "pairs_of_spellings": 952,
+      "same_activity": 0.916
+    },
+    "first word": {
+      "share_with_enough_history": 0.5723,
+      "pairs_of_spellings": 5106,
+      "same_activity": 0.4177
+    }
+  }
+}

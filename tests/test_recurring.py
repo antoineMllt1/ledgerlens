@@ -100,6 +100,31 @@ def test_a_double_billing_does_not_break_the_rhythm() -> None:
     assert len(found.charges) == 4
 
 
+def test_a_bill_written_in_two_ways_is_one_payment_under_its_usual_name() -> None:
+    names = ("PRLV SEPA FREE MOBILE", "PAYPAL *FREEMOBILE")
+    lines = [line(date(2026, m, 5), description=names[m % 3 == 0]) for m in range(1, 7)]
+    (found,) = find_recurring(lines)
+    assert (found.last.raw_description, found.merchant) == (names[1], "Free Mobile")
+    assert len(found.charges) == 6
+
+
+def test_two_loans_billed_the_same_day_are_two_payments() -> None:
+    loans = [
+        line(date(2026, m, 5), amount, f"PRLV SEPA PRET {number}")
+        for m in range(1, 7)
+        for number, amount in ((1234, "-500.00"), (5678, "-300.00"))
+    ]
+    assert {(r.merchant, r.last.amount) for r in find_recurring(loans)} == {
+        ("Pret 1234", Decimal("-500.00")),
+        ("Pret 5678", Decimal("-300.00")),
+    }
+
+
+def test_charges_before_a_skipped_month_are_not_a_second_payment_that_stopped() -> None:
+    (found,) = find_recurring([line(date(2026, m, 5)) for m in (1, 2, 3, 6, 7, 8)])
+    assert found.is_active and len(found.charges) == 3
+
+
 @pytest.mark.parametrize(("today", "active"), [(date(2026, 5, 9), True), (date(2026, 5, 10), False)])
 def test_a_payment_that_stops(today: date, active: bool) -> None:
     (found,) = find_recurring(monthly(4), as_of=today)
@@ -150,7 +175,7 @@ def test_cli_lists_what_is_due_then_what_stopped(tmp_path: Path, capsys) -> None
 
 def test_cli_on_the_sample(capsys) -> None:
     main(["recurring", str(SAMPLE)])
-    assert capsys.readouterr().out.startswith("692 transactions · 5 recurring payments · about 592.58 EUR")
+    assert capsys.readouterr().out.startswith("692 transactions · 7 recurring payments · about 618.02 EUR")
 
 
 def real(month: int, day: int, amount: str = "-25.00", merchant: str = "AT&T Data") -> Transaction:

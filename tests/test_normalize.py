@@ -1,6 +1,6 @@
 import pytest
 
-from ledgerlens.normalize.merchant import normalize_merchant
+from ledgerlens.normalize.merchant import merchant_key, normalize_merchant
 
 
 @pytest.mark.parametrize(
@@ -35,3 +35,34 @@ def test_same_merchant_different_noise_maps_to_one_key() -> None:
         "CARREFOUR MARKET ISSY LES MLX FR",
     ]
     assert len({normalize_merchant(v) for v in variants}) == 1
+
+
+@pytest.mark.parametrize(
+    ("one", "other"),
+    [
+        ("SNCF Connect", "Sncfconnect"),
+        ("Mcdonald's", "Mcdonalds"),
+        ("Basic-Fit", "Basicfit"),
+        ("Wal-Mart 0137", "Wal-Mart 4241"),
+        ("UPS 000000y059y3394", "UPS 000000y059y3444"),
+    ],
+)
+def test_spellings_of_one_merchant_share_a_key(one: str, other: str) -> None:
+    assert merchant_key(one) == merchant_key(other)
+
+
+@pytest.mark.parametrize(
+    ("one", "other"),
+    [
+        ("Uber", "Uber Eats"),
+        ("3M", "M6"),  # too few letters: the digits are most of the name
+        ("1001", "1664"),
+        ("Carrefour Market", "Carrefourma"),  # cut off: a known limit, see evals/merchant_key_eval.py
+    ],
+)
+def test_different_names_keep_their_own_key(one: str, other: str) -> None:
+    assert merchant_key(one) != merchant_key(other)
+
+
+def test_a_name_without_letters_or_digits_still_has_a_key() -> None:
+    assert merchant_key("@") == "@"

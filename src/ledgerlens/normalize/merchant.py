@@ -2,8 +2,8 @@
 
 Bank descriptors are noisy: `CB CARREFOUR MARKET 12/03 PARIS`, `PAYPAL *SPOTIFY`,
 `FACTURE CARTE DU 120326 MONOPRIX BOULOGNE B CARTE 4412`. The goal of this module is a stable,
-human-readable merchant key so that the same shop always maps to the same string. That key is
-what the categoriser, the anomaly detector and the UI group on.
+human-readable merchant name, which is what the categoriser reads and the UI shows. The detectors group on
+`merchant_key`, which also ignores how that name is spaced, punctuated and numbered.
 
 The approach is deterministic and explainable on purpose: a short list of regexes that strip
 payment-rail prefixes, dates, card numbers, references and cities, then a title-cased result.
@@ -88,3 +88,25 @@ def normalize_merchant(raw_description: str) -> str:
     if not s:
         return "Unknown"
     return " ".join(_title(w) for w in s.split(" "))
+
+
+MIN_KEY_LETTERS = 3
+
+
+def merchant_key(merchant: str) -> str:
+    """What two spellings of one shop have in common: the letters of its normalised name.
+
+    Spaces and punctuation go because PayPal and Stripe glue the words, digits because they are a store or an
+    order number far more often than a part of the name. This is for grouping only, never for display. With
+    fewer than three letters left (`3M`, `Q8`) the digits stay: they are most of the name.
+
+    >>> merchant_key("SNCF Connect") == merchant_key("Sncfconnect")
+    True
+    >>> merchant_key("Wal-Mart 0137") == merchant_key("Wal-Mart 4241")
+    True
+    """
+    folded = merchant.casefold()
+    letters = "".join(c for c in folded if c.isalpha())
+    if len(letters) >= MIN_KEY_LETTERS:
+        return letters
+    return "".join(c for c in folded if c.isalnum()) or folded

@@ -34,7 +34,7 @@ from pathlib import Path
 import numpy as np
 
 from ledgerlens.anomaly.amounts import MIN_HISTORY, MIN_RATIO, find_amount_alerts, usual_highs
-from ledgerlens.normalize.merchant import normalize_merchant
+from ledgerlens.normalize.merchant import merchant_key, normalize_merchant
 from ledgerlens.schema import Transaction
 from ledgerlens.synth.generate import generate
 
@@ -104,7 +104,7 @@ def load_groups(path: Path, which: int) -> tuple[Groups, int, int]:
         kept = [r for r in rows if half(r[0]) == which]
     groups: dict[tuple[str, str], list[float]] = defaultdict(list)
     for name, vendor, amount in kept:
-        groups[(name, normalize_merchant(vendor).casefold())].append(round(amount, 2))
+        groups[(name, merchant_key(normalize_merchant(vendor)))].append(round(amount, 2))
     enough = [np.array(g) for g in groups.values() if len(g) > MIN_HISTORY]
     return enough, len(kept), len({r[0] for r in kept})
 

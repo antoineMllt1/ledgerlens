@@ -2,6 +2,23 @@
 
 All notable changes to LedgerLens. One entry per daily increment.
 
+## 2027-01-02 · Day 13
+
+- One history per merchant: the detectors now group names on their letters alone, so `SNCF CONNECT`, PayPal's
+  `SNCFCONNECT` and two stores of one chain count together. Names shown and categories do not change.
+- Checked on the 2014 purchasing-card file (`evals/merchant_key_eval.py`): of the 617 pairs of spellings this
+  joins for the 1,013 cardholders kept out of every choice, the card network files **95.0 %** under one
+  activity, against 7.4 % for two names drawn at random. Joining on the first word: 41.8 %.
+- The gain on real purchases is small: 54.2 % have enough history to be checked, up from 52.9 %. Catch rates,
+  refunded alerts and announced dates barely move (62.6 %, 7.6 % and 78.6 %). On the synthetic years, where
+  PayPal glues names, 153 of 200 monthly payments are found instead of 144.
+- `ledgerlens recurring` also lists two payments billed on the same day by one merchant (two loans, two phone
+  lines). Only one of them was listed when their names were the same. Each payment goes by its most frequent
+  spelling.
+- On the bundled sample: 7 recurring payments instead of 5, and one of the two SNCF Connect spikes is now found.
+- Limits: names cut off by the bank (`TOTALENERGI`) keep their own history. Two merchants that differ only by a
+  number become one. 335 tests.
+
 ## 2027-01-01 · Day 12
 
 - New command, `ledgerlens recurring statement.csv`: payments that come back every month or every quarter, the

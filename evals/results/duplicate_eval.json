@@ -6,19 +6,19 @@
     "caught_if_charged_twice": 0.9799,
     "kinds": {
       "charged once": {
-        "cases": 49114,
-        "refunded": 522,
+        "cases": 49110,
+        "refunded": 523,
         "share": 0.0106
       },
       "same amount again, more than a week later": {
-        "cases": 3064,
+        "cases": 3085,
         "refunded": 46,
-        "share": 0.015
+        "share": 0.0149
       },
       "same amount again, the same day or the next": {
-        "cases": 1019,
+        "cases": 1021,
         "refunded": 66,
-        "share": 0.0648
+        "share": 0.0646
       },
       "of which habits, left alone": {
         "cases": 204,
@@ -26,9 +26,9 @@
         "share": 0.0098
       },
       "**alerts: repeats that are not a habit**": {
-        "cases": 815,
+        "cases": 817,
         "refunded": 64,
-        "share": 0.0785
+        "share": 0.0783
       }
     }
   },
@@ -36,32 +36,32 @@
     "cardholders": 1013,
     "purchases": 60207,
     "alerts_per_cardholder_per_year": 0.81,
-    "caught_if_charged_twice": 0.9692,
+    "caught_if_charged_twice": 0.9689,
     "kinds": {
       "charged once": {
-        "cases": 56764,
-        "refunded": 606,
-        "share": 0.0107
+        "cases": 56752,
+        "refunded": 611,
+        "share": 0.0108
       },
       "same amount again, more than a week later": {
-        "cases": 4106,
+        "cases": 4131,
         "refunded": 68,
-        "share": 0.0166
+        "share": 0.0165
       },
       "same amount again, the same day or the next": {
-        "cases": 1125,
+        "cases": 1131,
         "refunded": 68,
-        "share": 0.0604
+        "share": 0.0601
       },
       "of which habits, left alone": {
-        "cases": 307,
+        "cases": 311,
         "refunded": 6,
-        "share": 0.0195
+        "share": 0.0193
       },
       "**alerts: repeats that are not a habit**": {
-        "cases": 818,
+        "cases": 820,
         "refunded": 62,
-        "share": 0.0758
+        "share": 0.0756
       }
     }
   },
@@ -69,32 +69,32 @@
     "cardholders": 1013,
     "purchases": 60207,
     "alerts_per_cardholder_per_year": 0.79,
-    "caught_if_charged_twice": 0.9693,
+    "caught_if_charged_twice": 0.9689,
     "kinds": {
       "charged once": {
-        "cases": 56796,
-        "refunded": 619,
-        "share": 0.0109
+        "cases": 56781,
+        "refunded": 624,
+        "share": 0.011
       },
       "same amount again, more than a week later": {
-        "cases": 4098,
+        "cases": 4123,
         "refunded": 71,
-        "share": 0.0173
+        "share": 0.0172
       },
       "same amount again, the same day or the next": {
-        "cases": 1109,
+        "cases": 1116,
         "refunded": 61,
-        "share": 0.055
+        "share": 0.0547
       },
       "of which habits, left alone": {
-        "cases": 308,
+        "cases": 312,
         "refunded": 7,
-        "share": 0.0227
+        "share": 0.0224
       },
       "**alerts: repeats that are not a habit**": {
-        "cases": 801,
+        "cases": 804,
         "refunded": 54,
-        "share": 0.0674
+        "share": 0.0672
       }
     }
   },

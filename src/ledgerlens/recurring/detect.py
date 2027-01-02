@@ -14,7 +14,7 @@ left out: too few payments had one to show that it predicts anything.
 from __future__ import annotations
 
 from calendar import monthrange
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -22,7 +22,7 @@ from decimal import Decimal
 
 from ledgerlens.anomaly.amounts import NO_MERCHANT
 from ledgerlens.anomaly.duplicates import MAX_GAP_DAYS, runs
-from ledgerlens.normalize.merchant import normalize_merchant
+from ledgerlens.normalize.merchant import merchant_key, normalize_merchant
 from ledgerlens.schema import Transaction
 
 MIN_CHARGES = 3
@@ -59,7 +59,7 @@ class RecurringPayment:
     merchant: str
     period: Period
     charges: tuple[Transaction, ...]
-    """The charges on the rhythm, oldest first. A charge repeated within a day is listed once."""
+    """The charges on the rhythm, oldest first, at most one per date."""
     as_of: date
 
     @property
@@ -102,7 +102,7 @@ def find_recurring(
     """Regular payments as they stand on `as_of` (default: the last day of the statement), next due first.
 
     All the charges of a merchant are tried together first, so that a price change or a variable bill stays
-    one payment. When they have no rhythm, each exact amount is tried alone.
+    one payment. Each exact amount is then tried alone among the charges that are not part of it.
     """
     if not txs:
         return []
@@ -111,21 +111,32 @@ def find_recurring(
     for tx in txs:
         merchant = tx.merchant or normalize_merchant(tx.raw_description)
         if tx.booked_at <= as_of and merchant != NO_MERCHANT and tx.is_debit:
-            groups[(tx.account, merchant.casefold(), tx.currency)].append(tx)
+            groups[(tx.account, merchant_key(merchant), tx.currency)].append(tx)
 
     found = []
     for group in groups.values():
-        by_amount: dict[Decimal, list[Transaction]] = defaultdict(list)
-        for tx in group:
-            by_amount[tx.amount].append(tx)
         whole = _latest_rhythm(group, periods, min_varying)
-        for rhythm in [whole] if whole else [_latest_rhythm(g, periods) for g in by_amount.values()]:
+        rest = group
+        if whole:
+            # Two loans at one bank are billed the same day and a rhythm keeps one charge per date, so what it
+            # left aside is tried too. Not what came before it: that would list the same payment as stopped.
+            kept = {id(tx) for tx in whole[1]}
+            rest = [tx for tx in group if id(tx) not in kept and tx.booked_at >= whole[1][0].booked_at]
+        by_amount: dict[Decimal, list[Transaction]] = defaultdict(list)
+        for tx in rest:
+            by_amount[tx.amount].append(tx)
+        for rhythm in [whole, *(_latest_rhythm(g, periods) for g in by_amount.values())]:
             if rhythm:
                 period, charges = rhythm
-                merchant = charges[-1].merchant or normalize_merchant(charges[-1].raw_description)
-                found.append(RecurringPayment(merchant, period, charges, as_of))
+                found.append(RecurringPayment(_usual_name(charges), period, charges, as_of))
     found.sort(key=lambda r: (r.next_expected, r.merchant, r.last.amount))
     return found
+
+
+def _usual_name(charges: Sequence[Transaction]) -> str:
+    """The most frequent spelling of the merchant, the latest one on a tie."""
+    names = [tx.merchant or normalize_merchant(tx.raw_description) for tx in reversed(charges)]
+    return Counter(names).most_common(1)[0][0]
 
 
 def _latest_rhythm(

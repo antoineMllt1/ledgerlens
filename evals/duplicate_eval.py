@@ -28,7 +28,7 @@ from pathlib import Path
 from anomaly_eval import DATA, RESULTS, SYNTHETIC_SEEDS, fetch, half
 
 from ledgerlens.anomaly.duplicates import MAX_GAP_DAYS, REFUND_DAYS, find_duplicate_charges, runs
-from ledgerlens.normalize.merchant import normalize_merchant
+from ledgerlens.normalize.merchant import merchant_key, normalize_merchant
 from ledgerlens.schema import Transaction
 from ledgerlens.synth.generate import generate
 
@@ -68,7 +68,7 @@ def load_lines(path: Path, which: int, date_column: str = "TransactionDate") -> 
 def _groups(txs: Iterable[Transaction]) -> dict[tuple, list[Transaction]]:
     groups: dict[tuple, list[Transaction]] = defaultdict(list)
     for tx in txs:
-        groups[(tx.account, tx.merchant.casefold(), abs(tx.amount))].append(tx)
+        groups[(tx.account, merchant_key(tx.merchant), abs(tx.amount))].append(tx)
     return groups
 
 
